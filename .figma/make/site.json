@@ -1,0 +1,10 @@
+{
+  "description": "Streamlines project management by integrating all essential components into a cohesive interface, enhancing team collaboration and productivity.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

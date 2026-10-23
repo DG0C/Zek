@@ -1,0 +1,308 @@
+/* ==========================================================================
+   ZEK Agent Portal - Security & Authentication Gate Styles
+   Page: /agent-portal (Unauthenticated State)
+   ========================================================================== */
+
+.agent-login-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 40px 20px;
+  background: radial-gradient(circle at 50% 20%, #153e15 0%, #081a08 70%, #030a03 100%);
+  color: #f1f4ed;
+}
+
+.agent-login-card {
+  width: 100%;
+  max-width: 480px;
+  padding: 38px 34px;
+  background: rgba(18, 28, 18, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(16px);
+}
+
+.agent-login-brand {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.security-icon-circle {
+  display: inline-grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 14px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-radius: 50%;
+  color: #34d399;
+}
+
+.agent-restricted-pill {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 12px;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 9999px;
+  color: #f87171;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.agent-login-brand h1 {
+  margin: 0 0 8px;
+  font-size: 1.6rem;
+  letter-spacing: -0.03em;
+  color: white;
+}
+
+.agent-login-brand p {
+  margin: 0 auto;
+  max-width: 380px;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.agent-login-error {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  border-radius: 9px;
+  color: #fca5a5;
+  font-size: 8.5px;
+  line-height: 1.45;
+}
+
+.agent-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.agent-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.agent-field-group label {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 8.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.input-with-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-icon {
+  position: absolute;
+  left: 12px;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.input-with-icon input {
+  width: 100%;
+  height: 44px;
+  padding: 0 45px 0 38px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9px;
+  color: white;
+  font-size: 10px;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.input-with-icon input:focus {
+  outline: none;
+  border-color: #10b981;
+  background: rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.toggle-pin-btn {
+  position: absolute;
+  right: 12px;
+  background: transparent;
+  border: 0;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toggle-pin-btn:hover {
+  color: white;
+}
+
+.field-hint {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 7.5px;
+}
+
+.agent-submit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  height: 44px;
+  background: #10b981;
+  color: #032515;
+  border: 0;
+  border-radius: 9px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+  transition: all 0.2s ease;
+}
+
+.agent-submit-btn:hover {
+  background: #059669;
+  color: white;
+  transform: translateY(-1px);
+}
+
+/* Demo Credentials Box */
+.demo-credentials-box {
+  margin-top: 24px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border-radius: 11px;
+}
+
+.demo-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.demo-header svg {
+  width: 20px;
+  height: 20px;
+  color: #34d399;
+}
+
+.demo-header strong {
+  display: block;
+  font-size: 9px;
+  color: white;
+}
+
+.demo-header p {
+  margin: 2px 0 0;
+  font-size: 7.5px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.demo-agent-pills {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.demo-agent-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.demo-agent-btn:hover {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+.demo-agent-btn img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.demo-agent-btn strong {
+  display: block;
+  font-size: 9px;
+  color: white;
+}
+
+.demo-agent-btn span {
+  display: block;
+  font-size: 7.5px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.demo-agent-btn span b {
+  color: #34d399;
+}
+
+.agent-login-footer {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.back-to-site-btn {
+  background: transparent;
+  border: 0;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 8.5px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.back-to-site-btn:hover {
+  color: white;
+  text-decoration: underline;
+}
+
+/* Auth Page Discrete Agent Link */
+.auth-agent-redirect {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed #e2e6de;
+  text-align: center;
+}
+
+.auth-agent-redirect span {
+  color: #8b9285;
+  font-size: 8px;
+}
+
+.auth-agent-redirect button {
+  background: transparent;
+  border: 0;
+  color: #154515;
+  font-size: 8.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-agent-redirect button:hover {
+  text-decoration: underline;
+}

@@ -1,0 +1,34 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+/* ==========================================================================
+   ZEK Modular Stylesheets (Organized by Page & Feature)
+   ========================================================================== */
+
+/* 1. Common & Global Styles */
+@import "./styles/common/base.css";
+@import "./styles/common/navigation.css";
+
+/* 2. Public Pages */
+@import "./styles/home/home.css";
+@import "./styles/properties/properties-catalog.css";
+@import "./styles/properties/property-detail.css";
+@import "./styles/about/about.css";
+@import "./styles/contact/contact.css";
+@import "./styles/auth/auth.css";
+@import "./styles/auth/onboarding.css";
+
+/* 3. Buyer & Renter Portal */
+@import "./styles/investor-dashboard/dashboard.css";
+@import "./styles/buyer-renter/dashboard.css";
+
+/* 4. Agent Portal (Separated & Modular) */
+@import "./styles/agent-portal/agent-auth.css";
+@import "./styles/agent-portal/agent-overview.css";
+@import "./styles/agent-portal/agent-houses.css";
+@import "./styles/agent-portal/agent-messages.css";
+@import "./styles/agent-portal/agent-upload-modal.css";
+@import "./styles/agent-portal/agent-responsive.css";
+
+/* 5. Global Responsive Overrides */
+@import "./styles/common/responsive.css";

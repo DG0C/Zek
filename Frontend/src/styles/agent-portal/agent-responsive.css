@@ -1,0 +1,930 @@
+/* ==========================================================================
+   ZEK Agent Portal - Dedicated Responsive Design System
+   Breakpoints: 1100px (desktop/tablet), 900px (landscape), 840px (shell & drawer),
+                640px (mobile phones), 420px (compact devices)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Large Tablets & Compact Desktops (max-width: 1100px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1100px) {
+  .agent-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  .agent-dual-grid {
+    gap: 16px;
+  }
+
+  .houses-grid {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .dashboard-main {
+    padding: 0 clamp(20px, 3vw, 40px) 45px;
+  }
+
+  .preset-photos-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Medium Tablets & Landscape (max-width: 900px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .agent-dual-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .agent-welcome-banner {
+    padding: 24px 22px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .banner-actions {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .houses-filters-bar,
+  .messages-filters-bar {
+    gap: 12px;
+  }
+
+  .filter-controls {
+    flex-wrap: wrap;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Tablet Portrait & Mobile Shell (max-width: 840px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 840px) {
+  /* Collapse Dashboard grid into single fluid column */
+  .investor-dashboard.agent-dashboard-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* Turn Sidebar into sticky modern top header */
+  .agent-dashboard-shell .dashboard-sidebar {
+    position: sticky;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 70;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    min-height: 64px;
+    padding: 0 16px;
+    background: #103210;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  }
+
+  .agent-dashboard-shell .sidebar-brand-row {
+    margin-bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .agent-dashboard-shell .sidebar-agent-pill {
+    padding: 2px 7px;
+    font-size: 7.5px;
+  }
+
+  .agent-dashboard-shell .agent-badge-chip {
+    margin: 0;
+    padding: 3px 8px;
+    font-size: 7.5px;
+    display: inline-flex;
+  }
+
+  /* Hide vertical desktop sidebar nav items and agent card from topbar */
+  .agent-dashboard-shell .dashboard-sidebar > nav,
+  .agent-dashboard-shell .sidebar-agent-profile,
+  .agent-dashboard-shell .sidebar-bottom {
+    display: none !important;
+  }
+
+  /* Hamburger Toggle Button */
+  .agent-dashboard-shell .dashboard-menu-toggle {
+    position: relative;
+    z-index: 75;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: 40px;
+    margin-left: auto;
+    flex-direction: column;
+    gap: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .agent-dashboard-shell .dashboard-menu-toggle:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .agent-dashboard-shell .dashboard-menu-toggle span {
+    display: block;
+    width: 16px;
+    height: 1.5px;
+    border-radius: 2px;
+    background: white;
+    transition: transform 220ms ease;
+  }
+
+  .agent-dashboard-shell .dashboard-sidebar.dashboard-menu-open .dashboard-menu-toggle span:first-child {
+    transform: translateY(3.25px) rotate(45deg);
+  }
+
+  .agent-dashboard-shell .dashboard-sidebar.dashboard-menu-open .dashboard-menu-toggle span:last-child {
+    transform: translateY(-3.25px) rotate(-45deg);
+  }
+
+  /* Slide-down Agent Mobile Drawer Menu */
+  .agent-dashboard-shell .dashboard-mobile-menu {
+    position: absolute;
+    top: 64px;
+    right: 0;
+    left: 0;
+    z-index: 65;
+    display: block;
+    max-height: 0;
+    overflow: hidden;
+    padding: 0 16px;
+    background: rgba(14, 38, 14, 0.98);
+    border-bottom: 0 solid rgba(255, 255, 255, 0.12);
+    opacity: 0;
+    backdrop-filter: blur(20px);
+    pointer-events: none;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
+    transition:
+      max-height 320ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 220ms ease,
+      padding 320ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-width 320ms ease;
+  }
+
+  .agent-dashboard-shell .dashboard-sidebar.dashboard-menu-open .dashboard-mobile-menu {
+    max-height: 540px;
+    padding: 18px 16px 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .agent-dashboard-shell .dashboard-mobile-menu > p {
+    margin: 0 0 12px;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+  }
+
+  .agent-dashboard-shell .dashboard-mobile-menu nav {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 0;
+  }
+
+  .agent-dashboard-shell .dashboard-mobile-menu nav button {
+    display: grid;
+    grid-template-columns: 24px 1fr auto 14px;
+    align-items: center;
+    width: 100%;
+    height: 48px;
+    padding: 0 12px;
+    gap: 12px;
+    border: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 11px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .agent-dashboard-shell .dashboard-mobile-menu nav button:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: white;
+  }
+
+  .agent-dashboard-shell .dashboard-mobile-menu nav button.active {
+    color: white;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.1);
+    border-bottom-color: transparent;
+  }
+
+  .agent-dashboard-shell .dashboard-mobile-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.15);
+  }
+
+  .agent-dashboard-shell .dashboard-mobile-actions > a,
+  .agent-dashboard-shell .dashboard-mobile-actions > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 9px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .agent-dashboard-shell .dashboard-mobile-actions > a:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: white;
+  }
+
+  .agent-dashboard-shell .mobile-signout-btn {
+    background: rgba(239, 68, 68, 0.15) !important;
+    border-color: rgba(239, 68, 68, 0.35) !important;
+    color: #fca5a5 !important;
+  }
+
+  .agent-dashboard-shell .mobile-signout-btn:hover {
+    background: rgba(239, 68, 68, 0.25) !important;
+    color: white !important;
+  }
+
+  /* Dashboard Topbar Stacking */
+  .dashboard-topbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    min-height: auto;
+    padding: 18px 0 16px;
+    gap: 14px;
+    border-bottom: 1px solid #dde1da;
+  }
+
+  .dashboard-topbar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 12px;
+  }
+
+  /* Management Toolbars & Search */
+  .houses-filters-bar,
+  .messages-filters-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .filter-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .search-input-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .search-input-wrap input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Mobile Phones & Small Tablets (max-width: 640px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .dashboard-main {
+    padding: 0 14px 40px;
+  }
+
+  /* Compact Topbar */
+  .dashboard-topbar h1 {
+    font-size: 1.35rem;
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+  }
+
+  .dashboard-topbar p {
+    font-size: 7.5px;
+  }
+
+  .dashboard-user > span {
+    display: none;
+  }
+
+  .topbar-upload-btn {
+    padding: 8px 14px;
+    font-size: 9px;
+    gap: 6px;
+  }
+
+  /* Welcome Banner */
+  .agent-welcome-banner {
+    padding: 20px 16px;
+    gap: 14px;
+    border-radius: 10px;
+  }
+
+  .banner-copy h2 {
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+
+  .banner-copy p {
+    font-size: 8.5px;
+    line-height: 1.45;
+  }
+
+  .banner-actions {
+    flex-direction: column;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .btn-primary-upload,
+  .btn-secondary-inquiries {
+    width: 100%;
+    height: 42px;
+    justify-content: center;
+    font-size: 9.5px;
+    box-sizing: border-box;
+  }
+
+  /* KPI Grid: 2-column touch-friendly cards */
+  .agent-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .agent-kpi-card {
+    padding: 13px 12px;
+    gap: 10px;
+    border-radius: 9px;
+  }
+
+  .kpi-icon-wrap {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+  }
+
+  .kpi-icon-wrap svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .kpi-value {
+    font-size: 1.35rem;
+    line-height: 1.1;
+  }
+
+  .kpi-label {
+    font-size: 7.5px;
+  }
+
+  .kpi-meta {
+    font-size: 7px;
+  }
+
+  /* Dashboard Panel Content */
+  .dashboard-panel {
+    padding: 16px 14px;
+    border-radius: 10px;
+  }
+
+  .panel-header {
+    margin-bottom: 14px;
+  }
+
+  .panel-header h3 {
+    font-size: 12px;
+  }
+
+  /* Overview Inquiries and Houses List Items */
+  .overview-inquiry-item {
+    padding: 12px;
+  }
+
+  .overview-house-item {
+    padding: 8px 10px;
+    gap: 10px;
+  }
+
+  /* Section Toolbar */
+  .section-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .section-toolbar h2 {
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+
+  .upload-trigger-btn {
+    width: 100%;
+    height: 42px;
+    justify-content: center;
+    font-size: 9.5px;
+    box-sizing: border-box;
+  }
+
+  /* Quick Metrics */
+  .houses-quick-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .mini-metric-pill {
+    padding: 8px 12px;
+    justify-content: space-between;
+    font-size: 7.5px;
+  }
+
+  .mini-metric-pill strong {
+    font-size: 10px;
+  }
+
+  /* Filter Pills Horizontal Scroll */
+  .filter-pills {
+    width: 100%;
+    display: flex;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    gap: 4px;
+    padding: 4px;
+    scrollbar-width: none;
+    box-sizing: border-box;
+  }
+
+  .filter-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-pills button {
+    flex: 1 0 auto;
+    text-align: center;
+    padding: 7px 12px;
+    font-size: 8px;
+    white-space: nowrap;
+  }
+
+  /* Controls: Status + Search */
+  .filter-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .status-filter-select {
+    width: 100%;
+    height: 40px;
+    font-size: 8.5px;
+    box-sizing: border-box;
+  }
+
+  .search-input-wrap {
+    width: 100%;
+  }
+
+  .search-input-wrap input {
+    width: 100%;
+    height: 40px;
+    font-size: 8.5px;
+    box-sizing: border-box;
+  }
+
+  /* Houses Grid: 1-Column Fluid */
+  .houses-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .house-admin-card {
+    border-radius: 10px;
+  }
+
+  .house-card-media {
+    height: 180px;
+  }
+
+  .house-actions-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .status-dropdown-wrap {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .status-dropdown-wrap select {
+    height: 32px;
+    font-size: 8px;
+    flex: 1;
+    max-width: 160px;
+  }
+
+  .action-buttons {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .btn-view-live {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8.5px;
+    padding: 0 12px;
+  }
+
+  .btn-delete {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8.5px;
+    padding: 0 12px;
+  }
+
+  /* Inquiry Messages Cards */
+  .inquiry-card {
+    padding: 16px 14px;
+    border-radius: 10px;
+  }
+
+  .inquiry-card-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .client-info-group {
+    gap: 10px;
+  }
+
+  .client-avatar-badge {
+    width: 36px;
+    height: 36px;
+    font-size: 11px;
+  }
+
+  .client-name-row h4 {
+    font-size: 11px;
+  }
+
+  .client-contact-meta {
+    gap: 8px;
+    font-size: 7.5px;
+  }
+
+  .inquiry-status-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .status-select {
+    flex: 1;
+    height: 36px;
+    font-size: 8.5px;
+    box-sizing: border-box;
+  }
+
+  .inquiry-property-ref {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .btn-link-property {
+    margin-left: 0;
+    align-self: flex-start;
+  }
+
+  .inquiry-actions-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .direct-outreach-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .btn-whatsapp-direct,
+  .btn-call-direct {
+    justify-content: center;
+    height: 38px;
+    font-size: 9px;
+  }
+
+  .btn-reply-toggle {
+    grid-column: 1 / -1;
+    justify-content: center;
+    height: 38px;
+    font-size: 9px;
+  }
+
+  .btn-delete-msg {
+    width: 100%;
+    height: 36px;
+    text-align: center;
+  }
+
+  /* Reply Composer Box */
+  .reply-composer-box {
+    padding: 12px;
+  }
+
+  .reply-composer-box textarea {
+    font-size: 9px;
+    min-height: 80px;
+  }
+
+  .composer-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .quick-snippets {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .quick-snippets button {
+    padding: 5px 9px;
+    font-size: 7.5px;
+  }
+
+  .composer-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .btn-cancel-reply,
+  .btn-submit-reply {
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    box-sizing: border-box;
+  }
+
+  /* Upload Modal Dialog */
+  .upload-modal-overlay {
+    padding: 10px 8px;
+  }
+
+  .upload-modal-content {
+    padding: 18px 14px;
+    max-height: 94vh;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+
+  .upload-modal-header h2 {
+    font-size: 1.2rem;
+  }
+
+  .upload-modal-header p {
+    font-size: 7.5px;
+  }
+
+  .form-grid-2,
+  .form-grid-3 {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .form-span-2 {
+    grid-column: 1 / -1;
+  }
+
+  .purpose-selector {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .preset-photos-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .preset-photo-card img {
+    height: 56px;
+  }
+
+  .form-field input,
+  .form-field select {
+    height: 42px;
+    font-size: 12px;
+  }
+
+  .upload-modal-footer {
+    flex-direction: column-reverse;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .btn-cancel,
+  .btn-publish {
+    width: 100%;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 10px;
+    box-sizing: border-box;
+  }
+
+  /* Agent Login Gate Card */
+  .agent-login-page {
+    padding: 24px 12px;
+  }
+
+  .agent-login-card {
+    padding: 26px 18px;
+    border-radius: 14px;
+    box-sizing: border-box;
+  }
+
+  .security-icon-circle {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 10px;
+  }
+
+  .security-icon-circle svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .agent-login-brand h1 {
+    font-size: 1.35rem;
+    line-height: 1.25;
+  }
+
+  .agent-login-brand p {
+    font-size: 8.5px;
+    line-height: 1.45;
+  }
+
+  .input-with-icon input {
+    height: 44px;
+    font-size: 12px;
+  }
+
+  .agent-submit-btn {
+    height: 44px;
+    font-size: 11px;
+  }
+
+  .demo-credentials-box {
+    margin-top: 18px;
+    padding: 12px;
+  }
+
+  .demo-agent-btn {
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .demo-agent-btn img {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. Extra Small Mobile Phones (max-width: 420px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 420px) {
+  .dashboard-main {
+    padding: 0 10px 32px;
+  }
+
+  .agent-kpi-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .banner-copy h2 {
+    font-size: 1.15rem;
+  }
+
+  .purpose-selector {
+    grid-template-columns: 1fr;
+  }
+
+  .houses-quick-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .overview-house-item {
+    grid-template-columns: 46px 1fr 22px;
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .overview-house-item img {
+    width: 46px;
+    height: 40px;
+  }
+
+  .house-headline strong {
+    font-size: 8.5px;
+  }
+
+  .price-tag {
+    font-size: 8.5px;
+  }
+
+  .agent-login-card {
+    padding: 22px 12px;
+  }
+
+  .demo-header {
+    gap: 8px;
+  }
+
+  .demo-header svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .demo-header strong {
+    font-size: 8.5px;
+  }
+
+  .dashboard-mobile-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .direct-outreach-btns {
+    grid-template-columns: 1fr;
+  }
+
+  .preset-photos-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .preset-photo-card img {
+    height: 46px;
+  }
+}

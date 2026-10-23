@@ -1,0 +1,386 @@
+/* ==========================================================================
+   ZEK Agent Portal - Houses & Property Listings Management Styles
+   Page: /agent-portal (Houses Tab)
+   ========================================================================== */
+
+.houses-management-section {
+  margin-top: 24px;
+}
+
+.section-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.section-toolbar h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  letter-spacing: -0.03em;
+}
+
+.section-toolbar p {
+  margin: 4px 0 0;
+  color: #8c9189;
+  font-size: 8.5px;
+}
+
+.upload-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 18px;
+  background: #144514;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  font-size: 9.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(20, 69, 20, 0.2);
+  transition: all 0.2s ease;
+}
+
+.upload-trigger-btn:hover {
+  background: #0f360f;
+  transform: translateY(-1px);
+}
+
+.houses-quick-metrics {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.mini-metric-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: white;
+  border: 1px solid #dfe3dc;
+  border-radius: 8px;
+  font-size: 8px;
+  color: #7b8277;
+}
+
+.mini-metric-pill strong {
+  color: #272b25;
+  font-size: 11px;
+}
+
+.houses-filters-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.filter-pills {
+  display: flex;
+  gap: 6px;
+  background: #e9ebe6;
+  padding: 3px;
+  border-radius: 8px;
+}
+
+.filter-pills button {
+  padding: 6px 14px;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  color: #697064;
+  font-size: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-pills button.active {
+  background: white;
+  color: #1f231e;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.filter-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-filter-select {
+  height: 34px;
+  padding: 0 10px;
+  background: white;
+  border: 1px solid #dbe0d7;
+  border-radius: 7px;
+  color: #4b5247;
+  font-size: 8px;
+  font-weight: 500;
+}
+
+.search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-input-wrap input {
+  height: 34px;
+  width: 240px;
+  padding: 0 28px 0 12px;
+  background: white;
+  border: 1px solid #dbe0d7;
+  border-radius: 7px;
+  font-size: 8px;
+  color: #31362e;
+}
+
+.clear-search-btn {
+  position: absolute;
+  right: 8px;
+  background: transparent;
+  border: 0;
+  color: #92998f;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* Houses Grid */
+.houses-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 18px;
+}
+
+.house-admin-card {
+  background: white;
+  border: 1px solid #dfe2dc;
+  border-radius: 11px;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+}
+
+.house-card-media {
+  position: relative;
+  height: 160px;
+  overflow: hidden;
+}
+
+.house-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.purpose-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 7.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.tag-sale {
+  background: #0f172a;
+  color: white;
+}
+
+.tag-rent {
+  background: #b45309;
+  color: white;
+}
+
+.status-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 7.5px;
+  font-weight: 700;
+}
+
+.status-available {
+  background: #10b981;
+  color: white;
+}
+
+.status-under-offer {
+  background: #f59e0b;
+  color: white;
+}
+
+.status-sold,
+.status-rented {
+  background: #64748b;
+  color: white;
+}
+
+.house-card-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.house-loc {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #7b8277;
+  font-size: 7.5px;
+  margin-bottom: 4px;
+}
+
+.house-loc svg {
+  width: 12px;
+  height: 12px;
+}
+
+.house-card-body h3 {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  letter-spacing: -0.02em;
+  color: #21251e;
+}
+
+.house-specs-row {
+  display: flex;
+  gap: 8px;
+  color: #798075;
+  font-size: 7.5px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eaede7;
+}
+
+.house-specs-row span:not(:last-child)::after {
+  content: "•";
+  margin-left: 8px;
+  color: #cbd2c7;
+}
+
+.house-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 0 14px;
+}
+
+.house-price-row small {
+  display: block;
+  color: #92998e;
+  font-size: 7px;
+  text-transform: uppercase;
+}
+
+.house-price-row strong {
+  font-size: 12.5px;
+  color: #144514;
+}
+
+.yield-badge {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 2px 6px;
+  background: #ecfdf5;
+  color: #059669;
+  border-radius: 4px;
+  font-size: 7.5px;
+  font-weight: 700;
+}
+
+.house-actions-row {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid #eaede7;
+  gap: 10px;
+}
+
+.status-dropdown-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 7.5px;
+  color: #6a7065;
+}
+
+.status-dropdown-wrap select {
+  height: 26px;
+  padding: 0 6px;
+  background: #f4f6f2;
+  border: 1px solid #d4d9d0;
+  border-radius: 5px;
+  font-size: 7.5px;
+  color: #2b3027;
+}
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-view-live {
+  padding: 5px 9px;
+  background: #144514;
+  color: white;
+  border: 0;
+  border-radius: 5px;
+  font-size: 7.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-delete {
+  padding: 5px 8px;
+  background: transparent;
+  color: #dc2626;
+  border: 1px solid #fca5a5;
+  border-radius: 5px;
+  font-size: 7.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-delete:hover {
+  background: #fef2f2;
+}
+
+.empty-houses-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  background: white;
+  border: 1px dashed #d5dbd1;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.empty-houses-box svg {
+  color: #9ba197;
+  margin-bottom: 12px;
+}
+
+.empty-houses-box h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.empty-houses-box p {
+  margin: 0 0 16px;
+  color: #838a7f;
+  font-size: 8.5px;
+}

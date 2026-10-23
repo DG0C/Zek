@@ -1,0 +1,473 @@
+/* ==========================================================================
+   ZEK Agent Portal - Client Leads & Inquiry Messages Management Styles
+   Page: /agent-portal (Messages Tab) & Property Detail Inquiry Widget
+   ========================================================================== */
+
+.messages-management-section {
+  margin-top: 24px;
+}
+
+.title-with-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.unread-counter-badge {
+  padding: 3px 9px;
+  background: #ef4444;
+  color: white;
+  border-radius: 9999px;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.messages-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.inquiry-card {
+  padding: 20px;
+  background: white;
+  border: 1px solid #dfe2dc;
+  border-radius: 11px;
+  transition: all 0.2s ease;
+}
+
+.inquiry-card.unread-card {
+  border-left: 4px solid #10b981;
+  background: #fafdfa;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.08);
+}
+
+.inquiry-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.client-info-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.client-avatar-badge {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: #144514;
+  color: white;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.client-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.client-name-row h4 {
+  margin: 0;
+  font-size: 12px;
+  color: #21251e;
+}
+
+.inquiry-type-tag {
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 7.5px;
+  font-weight: 700;
+}
+
+.client-contact-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 5px;
+  color: #6a7165;
+  font-size: 8px;
+  flex-wrap: wrap;
+}
+
+.time-ago {
+  color: #9da399;
+}
+
+.inquiry-status-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 8px;
+}
+
+.status-select {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid #d5dbd1;
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.status-select.status-new {
+  background: #f0fdf4;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.status-select.status-contacted {
+  background: #eff6ff;
+  color: #1e40af;
+  border-color: #93c5fd;
+}
+
+.status-select.status-scheduled {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+.inquiry-property-ref {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 8px;
+  padding: 8px 12px;
+  background: #f4f7f2;
+  border-radius: 7px;
+  font-size: 8.5px;
+  color: #4b5246;
+}
+
+.btn-link-property {
+  margin-left: auto;
+  background: transparent;
+  border: 0;
+  color: #144514;
+  font-size: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.inspection-slot-box,
+.budget-box {
+  margin-top: 6px;
+  padding: 6px 12px;
+  background: #fffbeb;
+  border: 1px solid #fef3c7;
+  border-radius: 6px;
+  font-size: 8px;
+  color: #92400e;
+}
+
+.inquiry-message-text {
+  margin: 12px 0 14px;
+  padding: 12px 14px;
+  background: #f9faf8;
+  border-left: 3px solid #144514;
+  border-radius: 0 6px 6px 0;
+  color: #31362e;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.inquiry-message-text p {
+  margin: 0;
+}
+
+.replies-thread {
+  margin-top: 14px;
+  padding: 12px;
+  background: #f4f6f3;
+  border-radius: 8px;
+}
+
+.replies-thread h5 {
+  margin: 0 0 8px;
+  font-size: 8px;
+  color: #6a7165;
+  text-transform: uppercase;
+}
+
+.reply-bubble {
+  padding: 8px 10px;
+  background: white;
+  border-radius: 6px;
+  margin-bottom: 6px;
+  border: 1px solid #e1e5de;
+}
+
+.reply-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.reply-header strong {
+  color: #144514;
+  font-size: 8px;
+}
+
+.reply-header small {
+  color: #9da399;
+  font-size: 7px;
+}
+
+.reply-bubble p {
+  margin: 0;
+  font-size: 8.5px;
+  color: #373c33;
+}
+
+.inquiry-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #eaede7;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.direct-outreach-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-whatsapp-direct {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  background: #25d366;
+  color: white;
+  border-radius: 6px;
+  font-size: 8.5px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(37, 211, 102, 0.2);
+}
+
+.btn-whatsapp-direct:hover {
+  background: #1eb857;
+}
+
+.btn-call-direct {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: #144514;
+  color: white;
+  border-radius: 6px;
+  font-size: 8.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.btn-call-direct:hover {
+  background: #0f360f;
+}
+
+.btn-reply-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  background: #f0f4ee;
+  border: 1px solid #d4dcd0;
+  border-radius: 6px;
+  color: #343b31;
+  font-size: 8.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-reply-toggle:hover {
+  background: #e2ede0;
+}
+
+.btn-delete-msg {
+  padding: 6px 10px;
+  background: transparent;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  font-size: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reply-composer-box {
+  margin-top: 14px;
+  padding: 14px;
+  background: #f7faf5;
+  border: 1px solid #ccd6c7;
+  border-radius: 8px;
+}
+
+.reply-composer-box label {
+  display: block;
+  margin-bottom: 6px;
+  color: #4b5246;
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.reply-composer-box textarea {
+  width: 100%;
+  padding: 10px;
+  background: white;
+  border: 1px solid #c2ccbd;
+  border-radius: 6px;
+  font-size: 8.5px;
+  color: #2b3027;
+  box-sizing: border-box;
+}
+
+.composer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.quick-snippets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 7.5px;
+  color: #798075;
+}
+
+.quick-snippets button {
+  padding: 3px 8px;
+  background: white;
+  border: 1px solid #d4ded0;
+  border-radius: 4px;
+  font-size: 7px;
+  color: #144514;
+  cursor: pointer;
+}
+
+.composer-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-cancel-reply {
+  padding: 6px 12px;
+  background: transparent;
+  border: 0;
+  color: #7b8277;
+  font-size: 8px;
+  cursor: pointer;
+}
+
+.btn-submit-reply {
+  padding: 7px 15px;
+  background: #144514;
+  color: white;
+  border: 0;
+  border-radius: 6px;
+  font-size: 8.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.empty-messages-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  background: white;
+  border: 1px dashed #d5dbd1;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.empty-messages-box svg {
+  color: #9ba197;
+  margin-bottom: 12px;
+}
+
+.empty-messages-box h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.empty-messages-box p {
+  margin: 0 0 16px;
+  color: #838a7f;
+  font-size: 8.5px;
+}
+
+/* ==========================================================================
+   Property Detail Sidebar Inquiry Tab Toggle
+   ========================================================================== */
+
+.sidebar-tab-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 18px;
+  background: #ecefe9;
+  padding: 3px;
+  border-radius: 8px;
+}
+
+.sidebar-tab-btn {
+  padding: 8px 10px;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  font-size: 8px;
+  font-weight: 600;
+  color: #636b5e;
+  cursor: pointer;
+}
+
+.sidebar-tab-btn.active {
+  background: white;
+  color: #154515;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.inquiry-intent-pills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.intent-pill {
+  padding: 7px 10px;
+  background: #f7faf5;
+  border: 1px solid #d4ddd0;
+  border-radius: 6px;
+  font-size: 8px;
+  font-weight: 600;
+  color: #555c50;
+  cursor: pointer;
+}
+
+.intent-pill.active {
+  background: #144514;
+  color: white;
+  border-color: #144514;
+}

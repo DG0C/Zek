@@ -1,0 +1,475 @@
+import { useState } from "react"
+import { useProperties } from "../../context/PropertyContext"
+import type { Property } from "../../types"
+
+interface UploadHouseModalProps {
+  isOpen: boolean
+  onClose: () => void
+  onSuccess?: (newProp: Property) => void
+}
+
+const PRESET_PHOTOS = [
+  {
+    title: "Modern White Villa",
+    url: "https://images.unsplash.com/photo-1613490493576-7fde63acd811?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1200",
+  },
+  {
+    title: "Contemporary Geometric Court",
+    url: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1200",
+  },
+  {
+    title: "Luxury Duplex with Balcony",
+    url: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1200",
+  },
+  {
+    title: "Architectural Haven with Pool",
+    url: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1200",
+  },
+]
+
+const DEFAULT_AMENITIES_LIST = [
+  "24/7 Solar & Inverter Power",
+  "Estate Gated Security & CCTV",
+  "Treated Borehole Water",
+  "Private Swimming Pool",
+  "Fitted Designer Kitchen",
+  "All Bedrooms En-suite",
+  "Ample Paved Parking",
+  "High-speed Fiber Ready",
+  "Modern POP Ceilings",
+  "Spacious Balconies",
+]
+
+const AKURE_LOCATIONS = [
+  "Alagbaka GRA, Akure",
+  "Ijapo Estate, Akure",
+  "Oda Road, Akure",
+  "Akure Central, Akure",
+  "Ijoka, Akure",
+  "Oba Ile, Akure",
+  "FUTA South Gate Area, Akure",
+  "Shagari Village, Akure",
+]
+
+export default function UploadHouseModal({
+  isOpen,
+  onClose,
+  onSuccess,
+}: UploadHouseModalProps) {
+  const { addProperty } = useProperties()
+
+  const [title, setTitle] = useState("")
+  const [purpose, setPurpose] = useState<"For Sale" | "For Rent">("For Sale")
+  const [propertyType, setPropertyType] = useState("Villa")
+  const [price, setPrice] = useState("")
+  const [yieldRate, setYieldRate] = useState("13.5%")
+  const [location, setLocation] = useState(AKURE_LOCATIONS[0])
+  const [beds, setBeds] = useState(4)
+  const [baths, setBaths] = useState(4)
+  const [area, setArea] = useState("2,850 sq ft")
+  const [parking, setParking] = useState(3)
+  const [landmark, setLandmark] = useState(
+    "Near State Secretariat & High Court",
+  )
+  const [titleDoc, setTitleDoc] = useState("Governor's Consent & C of O")
+  const [image, setImage] = useState(PRESET_PHOTOS[0].url)
+  const [description, setDescription] = useState("")
+  const [selectedAmenities, setSelectedAmenities] = useState<string[]>([
+    "24/7 Solar & Inverter Power",
+    "Estate Gated Security & CCTV",
+    "Treated Borehole Water",
+    "All Bedrooms En-suite",
+  ])
+
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [error, setError] = useState("")
+
+  if (!isOpen) return null
+
+  const toggleAmenity = (item: string) => {
+    setSelectedAmenities((prev) =>
+      prev.includes(item) ? prev.filter((a) => a !== item) : [...prev, item],
+    )
+  }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    setError("")
+
+    if (!title.trim()) {
+      setError("Please provide a house title")
+      return
+    }
+
+    if (!price.trim()) {
+      setError("Please provide a valid price")
+      return
+    }
+
+    setIsSubmitting(true)
+
+    // Format price if user just entered numbers
+    let formattedPrice = price.trim()
+    if (!formattedPrice.startsWith("₦")) {
+      formattedPrice = `₦${formattedPrice}`
+    }
+    if (purpose === "For Rent" && !formattedPrice.includes("/")) {
+      formattedPrice = `${formattedPrice} / year`
+    }
+
+    const newHouse: Omit<Property, "id"> = {
+      title: title.trim(),
+      purpose,
+      type: propertyType,
+      price: formattedPrice,
+      yield: yieldRate.includes("%") ? yieldRate : `${yieldRate}%`,
+      location,
+      beds: Number(beds) || 3,
+      baths: Number(baths) || 3,
+      area: area.trim() || "2,500 sq ft",
+      parking: Number(parking) || 2,
+      landmark: landmark.trim(),
+      titleDocument: titleDoc.trim(),
+      image: image.trim() || PRESET_PHOTOS[0].url,
+      tag: purpose === "For Rent" ? "For Rent" : "Featured",
+      status: "Available",
+      amenities: selectedAmenities,
+      description:
+        description.trim() ||
+        `Exquisite luxury ${propertyType.toLowerCase()} situated in ${location}. Features high-end interior finishes, steady utilities, modern architecture, and tranquil surroundings. Verified and represented by ZEK Real Estate Agents.`,
+      gallery: [
+        image,
+        "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1000",
+        "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1000",
+      ],
+      agent: {
+        name: "Engr. Damilola Alabi",
+        role: "Senior Real Estate Consultant — Akure Metro",
+        phone: "+234 803 214 5590",
+        avatar:
+          "https://images.unsplash.com/photo-1534528741775-53994a69daeb?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=80&w=200",
+      },
+    }
+
+    try {
+      const created = addProperty(newHouse)
+      setIsSubmitting(false)
+      onSuccess?.(created)
+      onClose()
+    } catch {
+      setIsSubmitting(false)
+      setError("Failed to upload house. Please try again.")
+    }
+  }
+
+  return (
+    <div className="upload-modal-overlay" onClick={onClose}>
+      <div
+        className="upload-modal-content"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="upload-modal-title"
+      >
+        <div className="upload-modal-header">
+          <div>
+            <span className="upload-modal-kicker">Agent Listing Portal</span>
+            <h2 id="upload-modal-title">Upload Available House</h2>
+            <p>
+              Add a new property to the ZEK catalog. It will immediately be
+              searchable and visible across Akure map and catalog.
+            </p>
+          </div>
+          <button
+            className="modal-close-btn"
+            onClick={onClose}
+            aria-label="Close modal"
+            type="button"
+          >
+            &times;
+          </button>
+        </div>
+
+        {error && <div className="upload-form-error">{error}</div>}
+
+        <form onSubmit={handleSubmit} className="upload-house-form">
+          {/* Purpose Toggle */}
+          <div className="form-section">
+            <label className="form-label">Listing Intent / Purpose *</label>
+            <div className="purpose-selector">
+              <button
+                type="button"
+                className={`purpose-btn ${
+                  purpose === "For Sale" ? "active" : ""
+                }`}
+                onClick={() => setPurpose("For Sale")}
+              >
+                <strong>For Sale (Outright Purchase)</strong>
+                <small>For interested buyers looking to purchase</small>
+              </button>
+              <button
+                type="button"
+                className={`purpose-btn ${
+                  purpose === "For Rent" ? "active" : ""
+                }`}
+                onClick={() => setPurpose("For Rent")}
+              >
+                <strong>For Rent (Annual Lease)</strong>
+                <small>For interested tenants seeking rentals</small>
+              </button>
+            </div>
+          </div>
+
+          {/* Basic House Details */}
+          <div className="form-section">
+            <h3 className="section-title">Property Details</h3>
+            <div className="form-grid-2">
+              <div className="form-field">
+                <label htmlFor="house-title">Property Title *</label>
+                <input
+                  id="house-title"
+                  type="text"
+                  placeholder="e.g. Modern 4-Bedroom Duplex with Pool"
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="property-type">Property Type *</label>
+                <select
+                  id="property-type"
+                  value={propertyType}
+                  onChange={(e) => setPropertyType(e.target.value)}
+                >
+                  <option value="Villa">Luxury Villa</option>
+                  <option value="Duplex">Detached Duplex</option>
+                  <option value="Apartment">Serviced Apartment</option>
+                  <option value="Bungalow">Executive Bungalow</option>
+                  <option value="Terrace">Terrace House</option>
+                  <option value="Penthouse">Penthouse</option>
+                </select>
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="house-price">
+                  {purpose === "For Sale"
+                    ? "Sale Price *"
+                    : "Annual Rental Price *"}
+                </label>
+                <input
+                  id="house-price"
+                  type="text"
+                  placeholder={
+                    purpose === "For Sale"
+                      ? "e.g. ₦75,000,000"
+                      : "e.g. ₦4,500,000 / year"
+                  }
+                  required
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                />
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="yield-rate">
+                  {purpose === "For Sale"
+                    ? "Estimated ROI / Yield"
+                    : "Expected Yield"}
+                </label>
+                <input
+                  id="yield-rate"
+                  type="text"
+                  placeholder="e.g. 13.8%"
+                  value={yieldRate}
+                  onChange={(e) => setYieldRate(e.target.value)}
+                />
+              </div>
+
+              <div className="form-field form-full">
+                <label htmlFor="house-location">Location in Akure *</label>
+                <select
+                  id="house-location"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                >
+                  {AKURE_LOCATIONS.map((loc) => (
+                    <option key={loc} value={loc}>
+                      {loc}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Specifications */}
+          <div className="form-section">
+            <h3 className="section-title">Specifications &amp; Landmark</h3>
+            <div className="form-grid-3">
+              <div className="form-field">
+                <label htmlFor="beds-count">Bedrooms</label>
+                <input
+                  id="beds-count"
+                  type="number"
+                  min="1"
+                  max="12"
+                  value={beds}
+                  onChange={(e) => setBeds(Number(e.target.value))}
+                />
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="baths-count">Bathrooms</label>
+                <input
+                  id="baths-count"
+                  type="number"
+                  min="1"
+                  max="12"
+                  value={baths}
+                  onChange={(e) => setBaths(Number(e.target.value))}
+                />
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="parking-count">Parking Spaces</label>
+                <input
+                  id="parking-count"
+                  type="number"
+                  min="1"
+                  max="10"
+                  value={parking}
+                  onChange={(e) => setParking(Number(e.target.value))}
+                />
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="area-size">Total Area</label>
+                <input
+                  id="area-size"
+                  type="text"
+                  placeholder="e.g. 3,200 sq ft"
+                  value={area}
+                  onChange={(e) => setArea(e.target.value)}
+                />
+              </div>
+
+              <div className="form-field form-span-2">
+                <label htmlFor="landmark-info">Landmark / Proximity</label>
+                <input
+                  id="landmark-info"
+                  type="text"
+                  placeholder="e.g. 3 mins from Government House &amp; High Court"
+                  value={landmark}
+                  onChange={(e) => setLandmark(e.target.value)}
+                />
+              </div>
+
+              <div className="form-field form-full">
+                <label htmlFor="title-doc">Title / Legal Documentation</label>
+                <input
+                  id="title-doc"
+                  type="text"
+                  placeholder="e.g. Governor's Consent, Registered Survey &amp; C of O"
+                  value={titleDoc}
+                  onChange={(e) => setTitleDoc(e.target.value)}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Photos */}
+          <div className="form-section">
+            <h3 className="section-title">Property Showcase Photo</h3>
+            <div className="form-field">
+              <label htmlFor="photo-url">Main Photo URL</label>
+              <input
+                id="photo-url"
+                type="url"
+                placeholder="https://..."
+                value={image}
+                onChange={(e) => setImage(e.target.value)}
+              />
+            </div>
+
+            <p className="sub-helper">
+              Or pick from verified architectural photos:
+            </p>
+            <div className="preset-photos-grid">
+              {PRESET_PHOTOS.map((preset, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  className={`preset-photo-card ${
+                    image === preset.url ? "selected" : ""
+                  }`}
+                  onClick={() => setImage(preset.url)}
+                >
+                  <img src={preset.url} alt={preset.title} />
+                  <span>{preset.title}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Amenities */}
+          <div className="form-section">
+            <h3 className="section-title">Amenities &amp; Features</h3>
+            <div className="amenities-chips-wrap">
+              {DEFAULT_AMENITIES_LIST.map((amenity) => {
+                const isSelected = selectedAmenities.includes(amenity)
+                return (
+                  <button
+                    key={amenity}
+                    type="button"
+                    className={`amenity-chip ${isSelected ? "active" : ""}`}
+                    onClick={() => toggleAmenity(amenity)}
+                  >
+                    <span>{isSelected ? "✓" : "+"}</span>
+                    {amenity}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* Description */}
+          <div className="form-section">
+            <div className="form-field">
+              <label htmlFor="house-desc">Comprehensive Description</label>
+              <textarea
+                id="house-desc"
+                rows={3}
+                placeholder="Describe key selling points, neighborhood security, finishings, and payment guidelines..."
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {/* Footer Actions */}
+          <div className="upload-modal-footer">
+            <button
+              type="button"
+              className="btn-cancel"
+              onClick={onClose}
+              disabled={isSubmitting}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="btn-publish"
+              disabled={isSubmitting}
+            >
+              {isSubmitting
+                ? "Uploading House..."
+                : "Publish Available House →"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
