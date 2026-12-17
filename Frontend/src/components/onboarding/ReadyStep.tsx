@@ -14,9 +14,10 @@ export default function ReadyStep({ goal }: ReadyStepProps) {
       <p className="section-kicker">Your Home Search Workspace is Ready</p>
       <h2>We matched verified Akure properties to your preferences.</h2>
       <p>
-        Your portal is configured for <strong>{goal}ing</strong> with 0% extra
-        agent fees, direct physical inspections, and instant tenancy
-        applications.
+        Your portal is configured for{" "}
+        <strong>{goal === "Both" ? "Buying & Renting" : `${goal}ing`}</strong>{" "}
+        with 0% extra agent fees, direct physical inspections, and instant
+        tenancy applications.
       </p>
       <div className="recommendation-preview">
         {availableProperties.slice(0, 2).map((property) => (

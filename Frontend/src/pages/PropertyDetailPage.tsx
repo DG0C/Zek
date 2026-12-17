@@ -23,6 +23,10 @@ export default function PropertyDetailPage({
   const { properties, isPropertySaved, toggleSaveProperty } = useProperties()
   const [copied, setCopied] = useState(false)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const [requestedWidgetTab, setRequestedWidgetTab] = useState<{
+    tab: "inspection" | "message"
+    seq: number
+  } | null>(null)
 
   // Find property by id (default to first if not found)
   const property: Property =
@@ -64,6 +68,21 @@ export default function PropertyDetailPage({
   }
 
   const handleScrollToBooking = () => {
+    setRequestedWidgetTab((prev) => ({
+      tab: "inspection",
+      seq: (prev?.seq ?? 0) + 1,
+    }))
+    const el = document.getElementById("booking-widget")
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" })
+    }
+  }
+
+  const handleScrollToMessage = () => {
+    setRequestedWidgetTab((prev) => ({
+      tab: "message",
+      seq: (prev?.seq ?? 0) + 1,
+    }))
     const el = document.getElementById("booking-widget")
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "start" })
@@ -73,14 +92,6 @@ export default function PropertyDetailPage({
   const otherProperties = properties
     .filter((p) => p.id !== property.id)
     .slice(0, 3)
-
-  const agentPhone = property.agent?.phone || "+234 803 214 5590"
-  const cleanPhone = agentPhone.replace(/\D/g, "")
-  const whatsappUrl = `https://wa.me/${cleanPhone || "2348032145590"}?text=Hello%20ZEK%2C%20I%20am%20interested%20in%20inspecting%20${encodeURIComponent(
-    property.title,
-  )}%20(${encodeURIComponent(property.location)})%20listed%20at%20${encodeURIComponent(
-    property.price,
-  )}.`
 
   return (
     <div className="property-detail-page">
@@ -151,8 +162,11 @@ export default function PropertyDetailPage({
             />
           </div>
 
-          {/* Right Column: Sticky Booking & Direct Agent Action Box */}
-          <PropertyInquiryWidget property={property} />
+          {/* Right Column: Sticky Booking & In-App Agent Action Box */}
+          <PropertyInquiryWidget
+            property={property}
+            requestedTab={requestedWidgetTab}
+          />
         </div>
 
         {/* Similar Available Properties Section */}
@@ -196,17 +210,26 @@ export default function PropertyDetailPage({
           <strong>{property.price}</strong>
         </div>
         <div className="mobile-bar-actions">
-          <a
+          <button
+            type="button"
             className="mobile-btn-whatsapp"
-            href={whatsappUrl}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="WhatsApp agent"
+            onClick={handleScrollToMessage}
+            aria-label="Message agent in web app"
+            title="Message agent in web app"
           >
-            <svg fill="currentColor" height="18" viewBox="0 0 24 24" width="18">
-              <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.79 14.05c-.24.67-1.39 1.29-1.93 1.37-.51.08-1.18.12-3.39-.77-2.63-1.07-4.32-3.77-4.45-3.95-.13-.18-1.07-1.42-1.07-2.71 0-1.29.68-1.92.92-2.18.24-.26.53-.33.7-.33.18 0 .35 0 .5.01.16.01.37-.06.58.44.22.52.74 1.8.8 1.93.07.13.11.29.02.46-.09.18-.13.29-.26.44-.13.15-.28.34-.4.46-.13.13-.26.27-.11.53.15.26.67 1.1 1.44 1.78.99.88 1.83 1.15 2.09 1.28.26.13.42.11.57-.07.15-.18.66-.77.84-1.03.18-.26.35-.22.59-.13.24.09 1.54.73 1.8.86.26.13.44.2.5.31.07.11.07.64-.17 1.31z" />
+            <svg
+              fill="none"
+              height="18"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+              width="18"
+            >
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
             </svg>
-          </a>
+          </button>
           <button
             type="button"
             className="mobile-btn-book"

@@ -348,6 +348,7 @@
 }
 
 .allocation-ring {
+  position: relative;
   display: grid;
   width: 142px;
   height: 142px;

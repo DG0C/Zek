@@ -4,6 +4,7 @@ import type { Property } from "../../types"
 
 interface UploadHouseModalProps {
   isOpen: boolean
+  allowAgentAssignment?: boolean
   onClose: () => void
   onSuccess?: (newProp: Property) => void
 }
@@ -53,12 +54,14 @@ const AKURE_LOCATIONS = [
 
 export default function UploadHouseModal({
   isOpen,
+  allowAgentAssignment = false,
   onClose,
   onSuccess,
 }: UploadHouseModalProps) {
-  const { addProperty } = useProperties()
+  const { addProperty, agents } = useProperties()
 
   const [title, setTitle] = useState("")
+  const [selectedAgentId, setSelectedAgentId] = useState<string>("")
   const [purpose, setPurpose] = useState<"For Sale" | "For Rent">("For Sale")
   const [propertyType, setPropertyType] = useState("Villa")
   const [price, setPrice] = useState("")
@@ -117,6 +120,21 @@ export default function UploadHouseModal({
       formattedPrice = `${formattedPrice} / year`
     }
 
+    const chosenAgent =
+      allowAgentAssignment && selectedAgentId
+        ? agents.find((a) => a.id === Number(selectedAgentId))
+        : undefined
+
+    const assignedAgent: Property["agent"] = chosenAgent
+      ? {
+          id: chosenAgent.id,
+          agentIdNumber: chosenAgent.agentIdNumber,
+          name: chosenAgent.name,
+          role: chosenAgent.role,
+          avatar: chosenAgent.avatar,
+        }
+      : undefined
+
     const newHouse: Omit<Property, "id"> = {
       title: title.trim(),
       purpose,
@@ -142,13 +160,7 @@ export default function UploadHouseModal({
         "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1000",
         "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1000",
       ],
-      agent: {
-        name: "Engr. Damilola Alabi",
-        role: "Senior Real Estate Consultant — Akure Metro",
-        phone: "+234 803 214 5590",
-        avatar:
-          "https://images.unsplash.com/photo-1534528741775-53994a69daeb?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=80&w=200",
-      },
+      agent: assignedAgent,
     }
 
     try {
@@ -301,6 +313,44 @@ export default function UploadHouseModal({
                   ))}
                 </select>
               </div>
+
+              {allowAgentAssignment ? (
+                <div className="form-field form-full">
+                  <label htmlFor="admin-assign-agent">
+                    Assign Agent (Owner / Admin Only)
+                  </label>
+                  <select
+                    id="admin-assign-agent"
+                    value={selectedAgentId}
+                    onChange={(e) => setSelectedAgentId(e.target.value)}
+                  >
+                    <option value="">
+                      — Unassigned (Assign Later in Admin Console) —
+                    </option>
+                    {agents.map((ag) => (
+                      <option key={ag.id} value={ag.id}>
+                        {ag.name} ({ag.agentIdNumber}) — {ag.role}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <div
+                  className="form-field form-full"
+                  style={{
+                    padding: "10px 12px",
+                    background: "#f3f7f1",
+                    border: "1px solid #cfe0cb",
+                    borderRadius: "8px",
+                    fontSize: "10.5px",
+                    color: "#1b4d1b",
+                  }}
+                >
+                  <strong>Admin-Only Assignment:</strong> Newly uploaded
+                  properties remain <b>Unassigned</b> until the ZEK Web App
+                  Owner / Admin assigns an agent.
+                </div>
+              )}
             </div>
           </div>
 

@@ -1,21 +1,39 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useProperties } from "../../context/PropertyContext"
 import { useRouter } from "../../context/RouterContext"
 import Arrow from "../common/Arrow"
 
 interface SavedHomesSectionProps {
+  modeFilter?: "All" | "To Buy" | "To Rent"
   onBookTourForProperty: (propertyId: number) => void
   onApplyForProperty: (propertyId: number) => void
 }
 
 export default function SavedHomesSection({
+  modeFilter = "All",
   onBookTourForProperty,
   onApplyForProperty,
 }: SavedHomesSectionProps) {
   const { properties, savedPropertyIds, toggleSaveProperty } = useProperties()
   const { navigate } = useRouter()
   const [filterPurpose, setFilterPurpose] =
-    useState<"All" | "For Rent" | "For Sale">("All")
+    useState<"All" | "For Rent" | "For Sale">(() =>
+      modeFilter === "To Buy"
+        ? "For Sale"
+        : modeFilter === "To Rent"
+          ? "For Rent"
+          : "All",
+    )
+
+  useEffect(() => {
+    setFilterPurpose(
+      modeFilter === "To Buy"
+        ? "For Sale"
+        : modeFilter === "To Rent"
+          ? "For Rent"
+          : "All",
+    )
+  }, [modeFilter])
 
   const savedList = properties.filter((p) => savedPropertyIds.includes(p.id))
 
@@ -156,15 +174,23 @@ export default function SavedHomesSection({
                   <span>{property.area}</span>
                 </div>
 
-                {property.agent && (
+                {property.agent ? (
                   <div className="saved-agent-micro">
                     <img
                       src={property.agent.avatar}
                       alt={property.agent.name}
                     />
                     <div>
-                      <small>Assigned Agent</small>
+                      <small>Assigned Agent &bull; In-App Only</small>
                       <span>{property.agent.name}</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="saved-agent-micro">
+                    <img src="/zek-logo.png" alt="ZEK Desk" />
+                    <div>
+                      <small>Agent Assignment</small>
+                      <span>Pending Admin Assignment</span>
                     </div>
                   </div>
                 )}

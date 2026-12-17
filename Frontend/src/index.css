@@ -30,5 +30,8 @@
 @import "./styles/agent-portal/agent-upload-modal.css";
 @import "./styles/agent-portal/agent-responsive.css";
 
-/* 5. Global Responsive Overrides */
+/* 5. Owner / Admin Portal & In-App Messaging */
+@import "./styles/admin-portal/admin-portal.css";
+
+/* 6. Global Responsive Overrides */
 @import "./styles/common/responsive.css";

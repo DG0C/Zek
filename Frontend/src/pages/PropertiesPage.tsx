@@ -14,10 +14,21 @@ export default function PropertiesPage() {
   const [activeType, setActiveType] = useState("All")
   const [sort, setSort] = useState("Featured")
 
+  const matchesType = (type: string) => {
+    if (activeType === "All") return true
+    if (activeType === "House") {
+      return type === "House" || type === "Duplex" || type === "Terrace"
+    }
+    if (activeType === "Apartment") {
+      return type === "Apartment" || type === "Penthouse"
+    }
+    return type === activeType
+  }
+
   const filteredProperties = properties
     .filter(
       (property) =>
-        (activeType === "All" || property.type === activeType) &&
+        matchesType(property.type) &&
         `${property.title} ${property.location}`
           .toLowerCase()
           .includes(query.toLowerCase()),

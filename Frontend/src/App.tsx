@@ -7,6 +7,7 @@ import AboutPage from "./pages/AboutPage"
 import ContactPage from "./pages/ContactPage"
 import BuyerRenterDashboard from "./pages/BuyerRenterDashboard"
 import AgentPortalPage from "./pages/AgentPortalPage"
+import OwnerAdminPortalPage from "./pages/OwnerAdminPortalPage"
 import OnboardingDashboard from "./pages/OnboardingDashboard"
 import AuthPage from "./pages/AuthPage"
 import SignedOutPage from "./pages/SignedOutPage"
@@ -16,6 +17,15 @@ function AppRoutes() {
 
   if (path === "/signed-out") {
     return <SignedOutPage />
+  }
+
+  if (
+    path === "/admin" ||
+    path === "/admin-portal" ||
+    path === "/owner" ||
+    path === "/owner-portal"
+  ) {
+    return <OwnerAdminPortalPage />
   }
 
   if (

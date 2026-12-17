@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import {
   AgentSidebar,
   AgentOverview,
@@ -12,14 +12,14 @@ import AllocationCard from "../components/dashboard/AllocationCard"
 import HoldingsCard from "../components/dashboard/HoldingsCard"
 import { useProperties } from "../context/PropertyContext"
 import { useRouter } from "../context/RouterContext"
-import { zekAgents, type Agent } from "../data/agents"
+import type { Agent } from "../types"
 import { ShieldIcon } from "../components/common/Icons"
 
 const AGENT_SESSION_KEY = "zek_agent_session_v1"
 
 export default function AgentPortalPage() {
   const { navigate } = useRouter()
-  const { unreadMessagesCount } = useProperties()
+  const { unreadMessagesCount, agents } = useProperties()
 
   // Authenticated Agent state
   const [currentAgent, setCurrentAgent] = useState<Agent | null>(() => {
@@ -54,7 +54,7 @@ export default function AgentPortalPage() {
     }
 
     // Match by agentIdNumber (e.g. AKR-101 or 101 or numeric id)
-    const foundAgent = zekAgents.find(
+    const foundAgent = agents.find(
       (a) =>
         a.agentIdNumber.toUpperCase() === cleanId ||
         cleanId === a.id.toString() ||
@@ -217,7 +217,7 @@ export default function AgentPortalPage() {
             </div>
 
             <div className="demo-agent-pills">
-              {zekAgents.slice(0, 3).map((agent) => (
+              {agents.slice(0, 3).map((agent) => (
                 <button
                   key={agent.id}
                   type="button"
@@ -244,6 +244,14 @@ export default function AgentPortalPage() {
               onClick={() => navigate("/")}
             >
               &larr; Back to Public ZEK Home
+            </button>
+            <button
+              type="button"
+              className="back-to-site-btn"
+              style={{ marginLeft: "14px", color: "#34d399" }}
+              onClick={() => navigate("/admin")}
+            >
+              Web App Owner / Admin Console &rarr;
             </button>
           </div>
         </div>
@@ -272,6 +280,7 @@ export default function AgentPortalPage() {
 
         {activeTab === "Overview" && (
           <AgentOverview
+            currentAgent={currentAgent}
             onOpenUploadModal={() => setUploadModalOpen(true)}
             onSelectTab={setActiveTab}
           />
@@ -279,6 +288,7 @@ export default function AgentPortalPage() {
 
         {activeTab === "Houses" && (
           <HousesManagement
+            currentAgent={currentAgent}
             onOpenUploadModal={() => setUploadModalOpen(true)}
           />
         )}

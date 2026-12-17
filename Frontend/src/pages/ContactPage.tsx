@@ -3,7 +3,6 @@ import Footer from "../components/layout/Footer"
 import {
   ContactHero,
   ContactInfoCards,
-  AgentDirectory,
   ContactInquiryForm,
 } from "../components/contact"
 
@@ -15,7 +14,6 @@ export default function ContactPage() {
       <main className="contact-main">
         <ContactHero />
         <ContactInfoCards />
-        <AgentDirectory />
         <ContactInquiryForm />
       </main>
 

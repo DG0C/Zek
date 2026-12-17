@@ -13,7 +13,6 @@ export interface TourBooking {
   date: string
   time: string
   agentName: string
-  agentPhone: string
   agentAvatar: string
   status: TourStatus
   meetingPoint: string
@@ -35,7 +34,6 @@ export interface RentalApplication {
   submittedDate: string
   currentStep: number // 1 to 4
   agentName: string
-  agentPhone: string
   agentAvatar: string
   monthlyIncome?: string
   moveInDate?: string

@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 import path from "node:path"
 
-import siteConfiguration from "./.figma/make/site.json"
+import siteConfiguration from "./.figma/make/site.json" with { type: "json" }
 
 // Vite config — https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
@@ -11,13 +11,13 @@ export default defineConfig(({ mode }) => {
   const emitSourcemaps = mode === "development"
 
   return {
-    root: path.resolve(__dirname, "./Frontend"),
-    publicDir: path.resolve(__dirname, "./Frontend/public"),
+    root: path.resolve(import.meta.dirname, "./Frontend"),
+    publicDir: path.resolve(import.meta.dirname, "./Frontend/public"),
     base: process.env.FIGMA_PUBLIC_URL
       ? `${process.env.FIGMA_PUBLIC_URL}/`
       : "/",
     build: {
-      outDir: path.resolve(__dirname, "./dist"),
+      outDir: path.resolve(import.meta.dirname, "./dist"),
       emptyOutDir: true,
       sourcemap: emitSourcemaps ? "inline" : false,
       minify: !emitSourcemaps,
@@ -32,7 +32,7 @@ export default defineConfig(({ mode }) => {
     ],
     resolve: {
       alias: {
-        "@": path.resolve(__dirname, "./Frontend/src"),
+        "@": path.resolve(import.meta.dirname, "./Frontend/src"),
       },
     },
     server: {

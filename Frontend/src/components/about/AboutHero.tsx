@@ -15,8 +15,8 @@ export default function AboutHero() {
         </h1>
         <p>
           ZEK gives everyone free access to own or rent a property with no extra
-          agent charge, clear communication, face-to-face interaction with
-          Agents, without stress.
+          agent charge, clear in-app communication with admin-assigned Agents,
+          without stress.
         </p>
         <div className="about-hero-actions">
           <NavLink className="about-primary-action" href="/properties">

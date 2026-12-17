@@ -41,12 +41,12 @@ export default function ContactInquiryForm() {
     <section className="contact-form-section">
       <div className="form-container-card">
         <div className="form-intro">
-          <span className="form-kicker">Quick Response Guaranteed</span>
-          <h2>Send an Inquiry to ZEK Headquarters</h2>
+          <span className="form-kicker">Corporate Support Desk</span>
+          <h2>Send an Inquiry to ZEK Corporate Support</h2>
           <p>
-            Fill out the form below and our operations desk in Alagbaka will
-            assign the best suited property specialist to contact you within 30
-            minutes.
+            Submit corporate, account, or legal verification enquiries to ZEK
+            headquarters in Alagbaka. Responses are tracked inside your ZEK Web
+            App Portal Inbox.
           </p>
 
           <div className="form-guarantees">
@@ -85,9 +85,9 @@ export default function ContactInquiryForm() {
               </svg>
               <h3>Thank you, {clientName}!</h3>
               <p>
-                Your inquiry regarding <b>{inquiryType}</b> in{" "}
-                <b>{preferredZone}</b> has been received. Our senior consultant
-                will call you at <b>{clientPhone}</b> shortly.
+                Your corporate support request regarding <b>{inquiryType}</b> in{" "}
+                <b>{preferredZone}</b> has been logged. All responses will
+                appear directly inside your ZEK Web App Portal Inbox.
               </p>
               <button
                 type="button"
@@ -119,7 +119,7 @@ export default function ContactInquiryForm() {
                 </div>
 
                 <div className="field-group">
-                  <label htmlFor="user-phone">Phone / WhatsApp Number *</label>
+                  <label htmlFor="user-phone">Contact Phone Number *</label>
                   <input
                     id="user-phone"
                     placeholder="e.g. 0803 214 5590"

@@ -1,16 +1,25 @@
 import { useState, useEffect } from "react"
 import { ShieldIcon } from "../common/Icons"
 import { useProperties } from "../../context/PropertyContext"
+import { useRouter } from "../../context/RouterContext"
 import type { Property } from "../../types"
+
+interface RequestedWidgetTab {
+  tab: "inspection" | "message"
+  seq: number
+}
 
 interface PropertyInquiryWidgetProps {
   property: Property
+  requestedTab?: RequestedWidgetTab | null
 }
 
 export default function PropertyInquiryWidget({
   property,
+  requestedTab,
 }: PropertyInquiryWidgetProps) {
   const { addMessage, bookTour, currentUser } = useProperties()
+  const { navigate } = useRouter()
 
   const [sidebarTab, setSidebarTab] = useState<"inspection" | "message">(
     "inspection",
@@ -36,6 +45,12 @@ export default function PropertyInquiryWidget({
       if (!clientEmail && currentUser.email) setClientEmail(currentUser.email)
     }
   }, [currentUser])
+
+  useEffect(() => {
+    if (requestedTab) {
+      setSidebarTab(requestedTab.tab)
+    }
+  }, [requestedTab])
 
   const handleBookInspection = (e: React.FormEvent) => {
     e.preventDefault()
@@ -67,14 +82,11 @@ export default function PropertyInquiryWidget({
       tourType,
       date: inspectionDate || "Upcoming Weekday",
       time: inspectionTime,
-      agentName: property.agent?.name || "Engr. Damilola Alabi",
-      agentPhone: property.agent?.phone || "+234 803 214 5590",
-      agentAvatar:
-        property.agent?.avatar ||
-        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=80&w=200",
+      agentName: property.agent?.name || "Pending Admin Assignment",
+      agentAvatar: property.agent?.avatar || "/zek-logo.png",
       meetingPoint:
         tourType === "Live Video Tour"
-          ? "WhatsApp / Google Meet Live Video"
+          ? "ZEK Web App Live Video Session"
           : `${property.location} (Main Entrance Gate)`,
       notes: `Booked by ${clientName} (${clientPhone}) - ${tourType}`,
     })
@@ -105,14 +117,6 @@ export default function PropertyInquiryWidget({
     setMessageSent(true)
   }
 
-  const agentPhone = property.agent?.phone || "+234 803 214 5590"
-  const cleanPhone = agentPhone.replace(/\D/g, "")
-  const whatsappUrl = `https://wa.me/${cleanPhone || "2348032145590"}?text=Hello%20ZEK%2C%20I%20am%20interested%20in%20inspecting%20${encodeURIComponent(
-    property.title,
-  )}%20(${encodeURIComponent(property.location)})%20listed%20at%20${encodeURIComponent(
-    property.price,
-  )}.`
-
   return (
     <aside className="detail-sidebar-col" id="booking-widget">
       <div className="detail-sticky-card">
@@ -133,8 +137,8 @@ export default function PropertyInquiryWidget({
           </div>
         </div>
 
-        {/* Assigned Agent Box */}
-        {property.agent && (
+        {/* Assigned Agent Box (Assigned by Owner/Admin Only, In-App Contact Only) */}
+        {property.agent ? (
           <div className="sidebar-agent-card">
             <img
               alt={property.agent.name}
@@ -142,9 +146,23 @@ export default function PropertyInquiryWidget({
               src={property.agent.avatar}
             />
             <div className="agent-text-wrap">
-              <span className="agent-badge">Assigned Verified Agent</span>
+              <span className="agent-badge">
+                Assigned by ZEK Admin &bull; In-App Only
+              </span>
               <h4>{property.agent.name}</h4>
               <p>{property.agent.role}</p>
+            </div>
+          </div>
+        ) : (
+          <div className="sidebar-agent-card">
+            <img alt="ZEK Desk" className="agent-avatar" src="/zek-logo.png" />
+            <div className="agent-text-wrap">
+              <span className="agent-badge">Awaiting Admin Assignment</span>
+              <h4>ZEK Property Desk</h4>
+              <p>
+                An agent will be assigned by the Web App Owner/Admin. Inquiries
+                are queued in-app.
+              </p>
             </div>
           </div>
         )}
@@ -181,7 +199,7 @@ export default function PropertyInquiryWidget({
               <div className="inspection-intro">
                 <h3>Schedule a Free Property Tour</h3>
                 <p>
-                  Choose physical walkthrough at the property or a live WhatsApp
+                  Choose a physical walkthrough at the property or a live in-app
                   video inspection.
                 </p>
               </div>
@@ -206,10 +224,17 @@ export default function PropertyInquiryWidget({
                   <h4>Inspection Confirmed &amp; Logged!</h4>
                   <p>
                     Thank you, {clientName}. Your {tourType.toLowerCase()} has
-                    been booked and synchronized with your Buyer/Renter Portal.
-                    Our Akure agent will call you at <b>{clientPhone}</b> to
-                    finalize details.
+                    been booked in your Buyer/Renter Portal. Your assigned agent
+                    will respond exclusively inside your ZEK Web App Inbox.
                   </p>
+                  <button
+                    type="button"
+                    className="booking-submit-btn"
+                    style={{ width: "100%", marginBottom: "10px" }}
+                    onClick={() => navigate("/dashboard?tab=Inquiries")}
+                  >
+                    Open Web App Inbox &rarr;
+                  </button>
                   <button
                     type="button"
                     className="reset-booking-btn"
@@ -262,7 +287,7 @@ export default function PropertyInquiryWidget({
 
                   <div className="form-group">
                     <label htmlFor="client-phone">
-                      Phone / WhatsApp Number *
+                      Account Contact Number *
                     </label>
                     <input
                       id="client-phone"
@@ -350,8 +375,18 @@ export default function PropertyInquiryWidget({
                   <p>
                     Your inquiry regarding{" "}
                     <b>{inquiryType === "rent" ? "Rentals" : "Purchase"}</b> has
-                    been delivered to {property.agent?.name || "our agent"}.
+                    been delivered to{" "}
+                    {property.agent?.name || "the assigned agent queue"} inside
+                    the ZEK Web App.
                   </p>
+                  <button
+                    type="button"
+                    className="booking-submit-btn"
+                    style={{ width: "100%", marginBottom: "10px" }}
+                    onClick={() => navigate("/dashboard?tab=Inquiries")}
+                  >
+                    View Conversation in Portal &rarr;
+                  </button>
                   <button
                     type="button"
                     className="reset-booking-btn"
@@ -399,7 +434,7 @@ export default function PropertyInquiryWidget({
                   </div>
 
                   <div className="form-group">
-                    <label htmlFor="msg-phone">Phone / WhatsApp Number *</label>
+                    <label htmlFor="msg-phone">Account Contact Number *</label>
                     <input
                       id="msg-phone"
                       type="tel"
@@ -454,49 +489,34 @@ export default function PropertyInquiryWidget({
           )}
         </div>
 
-        {/* Direct Instant Actions: WhatsApp & Call */}
+        {/* In-App Only Quick Actions */}
         <div className="sidebar-quick-actions">
-          <a
-            className="whatsapp-btn"
-            href={whatsappUrl}
-            target="_blank"
-            rel="noreferrer"
-            title="Chat directly on WhatsApp"
-          >
-            <svg fill="currentColor" height="17" viewBox="0 0 24 24" width="17">
-              <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.79 14.05c-.24.67-1.39 1.29-1.93 1.37-.51.08-1.18.12-3.39-.77-2.63-1.07-4.32-3.77-4.45-3.95-.13-.18-1.07-1.42-1.07-2.71 0-1.29.68-1.92.92-2.18.24-.26.53-.33.7-.33.18 0 .35 0 .5.01.16.01.37-.06.58.44.22.52.74 1.8.8 1.93.07.13.11.29.02.46-.09.18-.13.29-.26.44-.13.15-.28.34-.4.46-.13.13-.26.27-.11.53.15.26.67 1.1 1.44 1.78.99.88 1.83 1.15 2.09 1.28.26.13.42.11.57-.07.15-.18.66-.77.84-1.03.18-.26.35-.22.59-.13.24.09 1.54.73 1.8.86.26.13.44.2.5.31.07.11.07.64-.17 1.31z" />
-            </svg>
-            <span>Chat on WhatsApp</span>
-          </a>
-
-          <a
+          <button
+            type="button"
             className="call-btn"
-            href={`tel:${cleanPhone || "+2348032145590"}`}
-            title="Call assigned agent directly"
+            onClick={() => setSidebarTab("message")}
+            title="Message assigned agent inside the ZEK Web App"
           >
-            <svg
-              fill="none"
-              height="16"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-              width="16"
-            >
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-            </svg>
-            <span>Call Agent</span>
-          </a>
+            <span>Message in Web App</span>
+          </button>
+
+          <button
+            type="button"
+            className="call-btn"
+            onClick={() => navigate("/dashboard?tab=Inquiries")}
+            title="Open your Buyer & Renter Portal inbox"
+          >
+            <span>Open Portal Inbox</span>
+          </button>
         </div>
 
-        {/* Protection & Free Service Guarantee */}
+        {/* Protection & Web-App-Only Contact Guarantee */}
         <div className="sidebar-guarantee-note">
           <ShieldIcon />
           <span>
-            <strong>ZEK Direct Guarantee &bull; 0% Extra Commission</strong>
-            Deal directly with certified Akure agents with zero agency fee
-            surprises.
+            <strong>In-App Agent Protection &bull; Web App Contact Only</strong>
+            Agents are assigned by ZEK Admin and contacted exclusively through
+            the ZEK Web App.
           </span>
         </div>
       </div>

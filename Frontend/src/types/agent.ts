@@ -5,15 +5,15 @@ export interface Agent {
   name: string
   role: string
   avatar: string
-  phone: string
-  whatsapp: string
-  email: string
+  phone?: string
+  whatsapp?: string
+  email?: string
   focus: string
   zones: string[]
   rating: number
   reviewsCount: number
   activeListingsCount: number
-  experience?: string
+  experience: string
   bio?: string
 }
 
@@ -28,7 +28,6 @@ export interface OfficeContact {
   supportEmail: string
   primaryPhone: string
   secondaryPhone: string
-  whatsapp: string
   workingHoursWeekday: string
   workingHoursWeekend: string
 }

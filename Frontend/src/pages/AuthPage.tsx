@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react"
+import { useState, useEffect, type FormEvent } from "react"
 import Arrow from "../components/common/Arrow"
 import NavLink from "../components/common/NavLink"
 import AuthVisual from "../components/auth/AuthVisual"
@@ -8,16 +8,19 @@ import { useRouter } from "../context/RouterContext"
 import { useProperties } from "../context/PropertyContext"
 
 export default function AuthPage() {
-  const initialMode =
-    typeof window !== "undefined"
-      ? new URLSearchParams(window.location.search).get("mode")
-      : null
-  const [mode, setMode] = useState<"signin" | "signup">(
-    initialMode === "signin" ? "signin" : "signup",
+  const { navigate, search } = useRouter()
+  const { login } = useProperties()
+  const [mode, setMode] = useState<"signin" | "signup">(() =>
+    new URLSearchParams(search).get("mode") === "signin" ? "signin" : "signup",
   )
   const [submitted, setSubmitted] = useState(false)
-  const { navigate } = useRouter()
-  const { login } = useProperties()
+
+  useEffect(() => {
+    const nextMode =
+      new URLSearchParams(search).get("mode") === "signin" ? "signin" : "signup"
+    setMode(nextMode)
+    setSubmitted(false)
+  }, [search])
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -123,6 +126,12 @@ export default function AuthPage() {
             <span>Are you a registered ZEK Housing agent?</span>
             <button type="button" onClick={() => navigate("/agent-portal")}>
               Sign in with Agent ID &amp; PIN &rarr;
+            </button>
+            <span style={{ marginTop: "6px" }}>
+              Web App Owner or Platform Admin?
+            </span>
+            <button type="button" onClick={() => navigate("/admin")}>
+              Open Owner / Admin Console &rarr;
             </button>
           </div>
         </div>

@@ -2,26 +2,37 @@ import { useState } from "react"
 import { useProperties } from "../../context/PropertyContext"
 import { useRouter } from "../../context/RouterContext"
 import { PinIcon } from "../common/Icons"
-import type { Property } from "../../types"
+import type { Agent, Property } from "../../types"
 
 interface HousesManagementProps {
+  currentAgent?: Agent
   onOpenUploadModal: () => void
 }
 
 export default function HousesManagement({
+  currentAgent,
   onOpenUploadModal,
 }: HousesManagementProps) {
   const { properties, updateProperty, deleteProperty } = useProperties()
   const { navigate } = useRouter()
 
   const [filterPurpose, setFilterPurpose] =
-    useState<"All" | "For Sale" | "For Rent">("All")
+    useState<"All" | "My Assigned" | "For Sale" | "For Rent">("All")
   const [filterStatus, setFilterStatus] = useState<string>("All")
   const [searchQuery, setSearchQuery] = useState("")
+
+  const isAssignedToCurrent = (p: Property) =>
+    Boolean(
+      currentAgent &&
+        p.agent &&
+        (p.agent.id === currentAgent.id ||
+          p.agent.agentIdNumber === currentAgent.agentIdNumber),
+    )
 
   const filtered = properties.filter((p) => {
     const matchesPurpose =
       filterPurpose === "All" ||
+      (filterPurpose === "My Assigned" && isAssignedToCurrent(p)) ||
       (filterPurpose === "For Sale" && p.purpose !== "For Rent") ||
       (filterPurpose === "For Rent" && p.purpose === "For Rent")
 
@@ -38,6 +49,7 @@ export default function HousesManagement({
 
   const forSaleCount = properties.filter((p) => p.purpose !== "For Rent").length
   const forRentCount = properties.filter((p) => p.purpose === "For Rent").length
+  const myAssignedCount = properties.filter(isAssignedToCurrent).length
   const availableCount = properties.filter(
     (p) => !p.status || p.status === "Available",
   ).length
@@ -122,6 +134,15 @@ export default function HousesManagement({
           >
             All Listings ({properties.length})
           </button>
+          {currentAgent && (
+            <button
+              type="button"
+              className={filterPurpose === "My Assigned" ? "active" : ""}
+              onClick={() => setFilterPurpose("My Assigned")}
+            >
+              My Assigned ({myAssignedCount})
+            </button>
+          )}
           <button
             type="button"
             className={filterPurpose === "For Sale" ? "active" : ""}
@@ -220,6 +241,29 @@ export default function HousesManagement({
                       <small>Expected Yield</small>
                       <span className="yield-badge">{house.yield}</span>
                     </div>
+                  </div>
+
+                  <div
+                    style={{
+                      marginBottom: "10px",
+                      padding: "6px 10px",
+                      borderRadius: "6px",
+                      background: house.agent ? "#f2f7f0" : "#fffbeb",
+                      border: house.agent
+                        ? "1px solid #d4e4d0"
+                        : "1px solid #fde68a",
+                      fontSize: "8px",
+                      color: house.agent ? "#154515" : "#92400e",
+                    }}
+                  >
+                    {house.agent ? (
+                      <>
+                        Assigned by Admin: <strong>{house.agent.name}</strong> (
+                        {house.agent.agentIdNumber})
+                      </>
+                    ) : (
+                      <>Unassigned — Awaiting Owner / Admin Assignment</>
+                    )}
                   </div>
 
                   <div className="house-actions-row">

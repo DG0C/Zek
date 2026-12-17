@@ -8,11 +8,13 @@ import {
 
 interface RouterContextType {
   path: string
+  search: string
   navigate: (to: string) => void
 }
 
 const RouterContext = createContext<RouterContextType>({
-  path: window.location.pathname,
+  path: typeof window !== "undefined" ? window.location.pathname : "/",
+  search: typeof window !== "undefined" ? window.location.search : "",
   navigate: () => {},
 })
 
@@ -22,10 +24,12 @@ export function useRouter() {
 
 export default function RouterProvider({ children }: { children: ReactNode }) {
   const [path, setPath] = useState(window.location.pathname)
+  const [search, setSearch] = useState(window.location.search)
 
   useEffect(() => {
     const handlePopState = () => {
       setPath(window.location.pathname)
+      setSearch(window.location.search)
     }
 
     window.addEventListener("popstate", handlePopState)
@@ -50,15 +54,16 @@ export default function RouterProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    // Split path and hash/query if any
-    const [pathname] = to.split("?")
+    // Split path and query if any
+    const [pathname, queryString] = to.split("?")
     window.history.pushState({}, "", to)
     setPath(pathname || "/")
+    setSearch(queryString ? `?${queryString}` : "")
     window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
   return (
-    <RouterContext.Provider value={{ path, navigate }}>
+    <RouterContext.Provider value={{ path, search, navigate }}>
       {children}
     </RouterContext.Provider>
   )

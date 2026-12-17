@@ -7,18 +7,20 @@ import { propertyPhoto } from "../data/properties"
 import { useProperties } from "../context/PropertyContext"
 
 export default function SignedOutPage() {
-  const { logout } = useProperties()
+  const { currentUser, logout } = useProperties()
 
   useEffect(() => {
-    logout()
-  }, [logout])
+    if (currentUser) {
+      logout()
+    }
+  }, [currentUser, logout])
 
   return (
     <main className="signed-out-page">
       <section className="signed-out-panel">
-        <NavLink className="signed-out-logo" href="/" aria-label="ZEK">
+        <div className="signed-out-logo">
           <Logo />
-        </NavLink>
+        </div>
         <div className="signed-out-content">
           <div className="signed-out-mark">
             <svg

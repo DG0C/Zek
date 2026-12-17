@@ -157,7 +157,7 @@ export default function PropertyAmenities({
               <p>
                 Take a live remote walkthrough with our verified Akure agent.
                 Inspect the rooms, solar inverter backup, and neighborhood via
-                WhatsApp video.
+                ZEK Web App live video.
               </p>
               {onOpenBookTour && (
                 <button

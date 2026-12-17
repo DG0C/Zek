@@ -3,10 +3,12 @@ import {
   useContext,
   useState,
   useEffect,
+  useCallback,
   type ReactNode,
 } from "react"
 import { availableProperties as defaultProperties } from "../data/properties"
 import { initialInquiries } from "../data/inquiries"
+import { zekAgents } from "../data/agents"
 import {
   initialTours,
   initialApplications,
@@ -14,9 +16,11 @@ import {
   defaultSavedPropertyIds,
 } from "../data/buyerRenterData"
 import type {
+  Agent,
   Property,
   InquiryMessage,
   InquiryReply,
+  InquirySender,
   TourBooking,
   RentalApplication,
   BuyerRenterPreferences,
@@ -33,6 +37,7 @@ interface PropertyContextType {
   }) => void
   logout: () => void
   properties: Property[]
+  agents: Agent[]
   messages: InquiryMessage[]
   unreadMessagesCount: number
   savedPropertyIds: number[]
@@ -42,13 +47,22 @@ interface PropertyContextType {
   addProperty: (newProperty: Omit<Property, "id"> & { id?: number }) => Property
   updateProperty: (id: number, data: Partial<Property>) => void
   deleteProperty: (id: number) => void
+  assignAgentToProperty: (propertyId: number, agentId: number | null) => void
+  registerAgent: (agentData: {
+    name: string
+    role: string
+    focus: string
+    zones: string[]
+    pin: string
+    avatar?: string
+  }) => Agent
   addMessage: (
     message: Omit<InquiryMessage, "id" | "createdAt" | "status" | "replies"> & {
       status?: InquiryMessage["status"]
     },
   ) => InquiryMessage
   updateMessageStatus: (id: string, status: InquiryMessage["status"]) => void
-  replyToMessage: (id: string, text: string) => void
+  replyToMessage: (id: string, text: string, sender?: InquirySender) => void
   deleteMessage: (id: string) => void
   toggleSaveProperty: (id: number) => void
   isPropertySaved: (id: number) => boolean
@@ -61,14 +75,14 @@ interface PropertyContextType {
   resetToDefaults: () => void
 }
 
-const STORAGE_KEY_PROPERTIES = "zek_properties_v1"
-const STORAGE_KEY_INQUIRIES = "zek_inquiries_v1"
+const STORAGE_KEY_PROPERTIES = "zek_properties_v2"
+const STORAGE_KEY_INQUIRIES = "zek_inquiries_v2"
 const STORAGE_KEY_SAVED = "zek_saved_properties_v1"
-const STORAGE_KEY_TOURS = "zek_tours_v1"
-const STORAGE_KEY_APPS = "zek_applications_v1"
+const STORAGE_KEY_TOURS = "zek_tours_v2"
+const STORAGE_KEY_APPS = "zek_applications_v2"
 const STORAGE_KEY_PREFS = "zek_preferences_v1"
 const STORAGE_KEY_USER = "zek_user_session_v1"
-const SYNC_EVENT = "zek_sync_event"
+const STORAGE_KEY_AGENTS = "zek_agents_v1"
 
 const PropertyContext = createContext<PropertyContextType | null>(null)
 
@@ -85,6 +99,20 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
       // ignore
     }
     return defaultProperties
+  })
+
+  const [agents, setAgents] = useState<Agent[]>(() => {
+    if (typeof window === "undefined") return zekAgents
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY_AGENTS)
+      if (stored) {
+        const parsed = JSON.parse(stored)
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed
+      }
+    } catch {
+      // ignore
+    }
+    return zekAgents
   })
 
   const [messages, setMessages] = useState<InquiryMessage[]>(() => {
@@ -168,6 +196,14 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
+      localStorage.setItem(STORAGE_KEY_AGENTS, JSON.stringify(agents))
+    } catch {
+      // ignore
+    }
+  }, [agents])
+
+  useEffect(() => {
+    try {
       localStorage.setItem(STORAGE_KEY_INQUIRIES, JSON.stringify(messages))
     } catch {
       // ignore
@@ -235,6 +271,8 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
       try {
         const storedProps = localStorage.getItem(STORAGE_KEY_PROPERTIES)
         if (storedProps) setProperties(JSON.parse(storedProps))
+        const storedAgents = localStorage.getItem(STORAGE_KEY_AGENTS)
+        if (storedAgents) setAgents(JSON.parse(storedAgents))
         const storedInqs = localStorage.getItem(STORAGE_KEY_INQUIRIES)
         if (storedInqs) setMessages(JSON.parse(storedInqs))
         const storedSaved = localStorage.getItem(STORAGE_KEY_SAVED)
@@ -257,18 +295,10 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
     }
 
     window.addEventListener("storage", handleSync)
-    window.addEventListener(SYNC_EVENT, handleSync)
     return () => {
       window.removeEventListener("storage", handleSync)
-      window.removeEventListener(SYNC_EVENT, handleSync)
     }
   }, [])
-
-  const triggerSync = () => {
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event(SYNC_EVENT))
-    }
-  }
 
   const addProperty = (
     newPropData: Omit<Property, "id"> & { id?: number },
@@ -283,52 +313,109 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
       status: newPropData.status || "Available",
       purpose: newPropData.purpose || "For Sale",
       dateAdded: new Date().toISOString(),
-      agent: newPropData.agent || {
-        name: "Engr. Damilola Alabi",
-        role: "Senior Real Estate Consultant — Akure Metro",
-        phone: "+234 803 214 5590",
-        avatar:
-          "https://images.unsplash.com/photo-1534528741775-53994a69daeb?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=80&w=200",
-      },
+      agent: newPropData.agent,
     }
 
-    setProperties((prev) => {
-      const updated = [createdProperty, ...prev]
-      try {
-        localStorage.setItem(STORAGE_KEY_PROPERTIES, JSON.stringify(updated))
-      } catch {
-        // ignore
-      }
-      return updated
-    })
-    triggerSync()
+    setProperties((prev) => [createdProperty, ...prev])
     return createdProperty
   }
 
   const updateProperty = (id: number, data: Partial<Property>) => {
-    setProperties((prev) => {
-      const updated = prev.map((p) => (p.id === id ? { ...p, ...data } : p))
-      try {
-        localStorage.setItem(STORAGE_KEY_PROPERTIES, JSON.stringify(updated))
-      } catch {
-        // ignore
-      }
-      return updated
-    })
-    triggerSync()
+    setProperties((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, ...data } : p)),
+    )
   }
 
   const deleteProperty = (id: number) => {
-    setProperties((prev) => {
-      const updated = prev.filter((p) => p.id !== id)
-      try {
-        localStorage.setItem(STORAGE_KEY_PROPERTIES, JSON.stringify(updated))
-      } catch {
-        // ignore
-      }
-      return updated
-    })
-    triggerSync()
+    setProperties((prev) => prev.filter((p) => p.id !== id))
+  }
+
+  const assignAgentToProperty = (
+    propertyId: number,
+    agentId: number | null,
+  ) => {
+    const selectedAgent =
+      agentId !== null ? agents.find((a) => a.id === agentId) : undefined
+
+    const assignedAgent: Property["agent"] = selectedAgent
+      ? {
+          id: selectedAgent.id,
+          agentIdNumber: selectedAgent.agentIdNumber,
+          name: selectedAgent.name,
+          role: selectedAgent.role,
+          avatar: selectedAgent.avatar,
+        }
+      : undefined
+
+    setProperties((prev) =>
+      prev.map((p) =>
+        p.id === propertyId ? { ...p, agent: assignedAgent } : p,
+      ),
+    )
+
+    setTours((prev) =>
+      prev.map((t) =>
+        t.propertyId === propertyId
+          ? {
+              ...t,
+              agentName: assignedAgent
+                ? assignedAgent.name
+                : "Pending Admin Assignment",
+              agentAvatar: assignedAgent
+                ? assignedAgent.avatar
+                : "/zek-logo.png",
+            }
+          : t,
+      ),
+    )
+
+    setApplications((prev) =>
+      prev.map((a) =>
+        a.propertyId === propertyId
+          ? {
+              ...a,
+              agentName: assignedAgent
+                ? assignedAgent.name
+                : "Pending Admin Assignment",
+              agentAvatar: assignedAgent
+                ? assignedAgent.avatar
+                : "/zek-logo.png",
+            }
+          : a,
+      ),
+    )
+  }
+
+  const registerAgent = (agentData: {
+    name: string
+    role: string
+    focus: string
+    zones: string[]
+    pin: string
+    avatar?: string
+  }): Agent => {
+    const nextId =
+      agents.length > 0 ? Math.max(...agents.map((a) => a.id)) + 1 : 1
+    const codeNumber = nextId * 101
+    const newAgent: Agent = {
+      id: nextId,
+      agentIdNumber: `AKR-${codeNumber}`,
+      pin: agentData.pin.trim() || "1234",
+      name: agentData.name.trim(),
+      role: agentData.role.trim() || "Verified ZEK Field Agent",
+      focus: agentData.focus.trim() || "Residential Sales & Rentals",
+      zones: agentData.zones.length > 0 ? agentData.zones : ["Akure Metro"],
+      avatar:
+        agentData.avatar?.trim() ||
+        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=80&w=300",
+      rating: 5.0,
+      reviewsCount: 0,
+      activeListingsCount: 0,
+      experience: "Verified ZEK Agent",
+    }
+
+    setAgents((prev) => [newAgent, ...prev])
+    return newAgent
   }
 
   const addMessage = (
@@ -344,16 +431,7 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
       replies: [],
     }
 
-    setMessages((prev) => {
-      const updated = [newMessage, ...prev]
-      try {
-        localStorage.setItem(STORAGE_KEY_INQUIRIES, JSON.stringify(updated))
-      } catch {
-        // ignore
-      }
-      return updated
-    })
-    triggerSync()
+    setMessages((prev) => [newMessage, ...prev])
     return newMessage
   }
 
@@ -361,75 +439,47 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
     id: string,
     status: InquiryMessage["status"],
   ) => {
-    setMessages((prev) => {
-      const updated = prev.map((m) => (m.id === id ? { ...m, status } : m))
-      try {
-        localStorage.setItem(STORAGE_KEY_INQUIRIES, JSON.stringify(updated))
-      } catch {
-        // ignore
-      }
-      return updated
-    })
-    triggerSync()
+    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, status } : m)))
   }
 
-  const replyToMessage = (id: string, text: string) => {
+  const replyToMessage = (
+    id: string,
+    text: string,
+    sender: InquirySender = "agent",
+  ) => {
     if (!text.trim()) return
     const reply: InquiryReply = {
       id: `rep-${Date.now()}`,
-      sender: "agent",
+      sender,
       text: text.trim(),
       timestamp: new Date().toISOString(),
     }
 
-    setMessages((prev) => {
-      const updated = prev.map((m) =>
+    setMessages((prev) =>
+      prev.map((m) =>
         m.id === id
           ? {
               ...m,
-              status: m.status === "new" ? "contacted" as const : m.status,
+              status:
+                sender === "agent" && m.status === "new"
+                  ? "contacted" as const
+                  : m.status,
               replies: [...(m.replies || []), reply],
             }
           : m,
-      )
-      try {
-        localStorage.setItem(STORAGE_KEY_INQUIRIES, JSON.stringify(updated))
-      } catch {
-        // ignore
-      }
-      return updated
-    })
-    triggerSync()
+      ),
+    )
   }
 
   const deleteMessage = (id: string) => {
-    setMessages((prev) => {
-      const updated = prev.filter((m) => m.id !== id)
-      try {
-        localStorage.setItem(STORAGE_KEY_INQUIRIES, JSON.stringify(updated))
-      } catch {
-        // ignore
-      }
-      return updated
-    })
-    triggerSync()
+    setMessages((prev) => prev.filter((m) => m.id !== id))
   }
 
   // Buyer / Renter Dashboard helpers
   const toggleSaveProperty = (id: number) => {
-    setSavedPropertyIds((prev) => {
-      const exists = prev.includes(id)
-      const updated = exists
-        ? prev.filter((item) => item !== id)
-        : [...prev, id]
-      try {
-        localStorage.setItem(STORAGE_KEY_SAVED, JSON.stringify(updated))
-      } catch {
-        // ignore
-      }
-      return updated
-    })
-    triggerSync()
+    setSavedPropertyIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    )
   }
 
   const isPropertySaved = (id: number) => savedPropertyIds.includes(id)
@@ -442,32 +492,16 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
       id: `tour-${Date.now()}`,
       status: "Confirmed",
     }
-    setTours((prev) => {
-      const updated = [newTour, ...prev]
-      try {
-        localStorage.setItem(STORAGE_KEY_TOURS, JSON.stringify(updated))
-      } catch {
-        // ignore
-      }
-      return updated
-    })
-    triggerSync()
+    setTours((prev) => [newTour, ...prev])
     return newTour
   }
 
   const cancelTour = (id: string) => {
-    setTours((prev) => {
-      const updated = prev.map((t) =>
+    setTours((prev) =>
+      prev.map((t) =>
         t.id === id ? { ...t, status: "Cancelled" as const } : t,
-      )
-      try {
-        localStorage.setItem(STORAGE_KEY_TOURS, JSON.stringify(updated))
-      } catch {
-        // ignore
-      }
-      return updated
-    })
-    triggerSync()
+      ),
+    )
   }
 
   const submitApplication = (
@@ -479,63 +513,37 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
       status: "Submitted",
       currentStep: 1,
     }
-    setApplications((prev) => {
-      const updated = [newApp, ...prev]
-      try {
-        localStorage.setItem(STORAGE_KEY_APPS, JSON.stringify(updated))
-      } catch {
-        // ignore
-      }
-      return updated
-    })
-    triggerSync()
+    setApplications((prev) => [newApp, ...prev])
     return newApp
   }
 
   const updatePreferences = (prefs: Partial<BuyerRenterPreferences>) => {
-    setPreferences((prev) => {
-      const updated = { ...prev, ...prefs }
-      try {
-        localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify(updated))
-      } catch {
-        // ignore
+    setPreferences((prev) => ({ ...prev, ...prefs }))
+  }
+
+  const login = useCallback(
+    (userData: {
+      name?: string
+      email: string
+      role?: "Buyer" | "Renter" | "Both"
+    }) => {
+      const user: UserAccount = {
+        name: userData.name || "Alex Morgan",
+        email: userData.email,
+        role: userData.role || "Both",
       }
-      return updated
-    })
-    triggerSync()
-  }
+      setCurrentUser(user)
+    },
+    [],
+  )
 
-  const login = (userData: {
-    name?: string
-    email: string
-    role?: "Buyer" | "Renter" | "Both"
-  }) => {
-    const user: UserAccount = {
-      name: userData.name || "Alex Morgan",
-      email: userData.email,
-      role: userData.role || "Both",
-    }
-    setCurrentUser(user)
-    try {
-      localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(user))
-    } catch {
-      // ignore
-    }
-    triggerSync()
-  }
-
-  const logout = () => {
-    setCurrentUser(null)
-    try {
-      localStorage.removeItem(STORAGE_KEY_USER)
-    } catch {
-      // ignore
-    }
-    triggerSync()
-  }
+  const logout = useCallback(() => {
+    setCurrentUser((prev) => (prev === null ? null : null))
+  }, [])
 
   const resetToDefaults = () => {
     setProperties(defaultProperties)
+    setAgents(zekAgents)
     setMessages(initialInquiries)
     setSavedPropertyIds(defaultSavedPropertyIds)
     setTours(initialTours)
@@ -547,6 +555,7 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
         STORAGE_KEY_PROPERTIES,
         JSON.stringify(defaultProperties),
       )
+      localStorage.setItem(STORAGE_KEY_AGENTS, JSON.stringify(zekAgents))
       localStorage.setItem(
         STORAGE_KEY_INQUIRIES,
         JSON.stringify(initialInquiries),
@@ -568,7 +577,6 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
     } catch {
       // ignore
     }
-    triggerSync()
   }
 
   const unreadMessagesCount = messages.filter((m) => m.status === "new").length
@@ -581,6 +589,7 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
         login,
         logout,
         properties,
+        agents,
         messages,
         unreadMessagesCount,
         savedPropertyIds,
@@ -590,6 +599,8 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
         addProperty,
         updateProperty,
         deleteProperty,
+        assignAgentToProperty,
+        registerAgent,
         addMessage,
         updateMessageStatus,
         replyToMessage,

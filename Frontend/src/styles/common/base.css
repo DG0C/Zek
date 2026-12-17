@@ -40,7 +40,7 @@ button {
 .site-card {
   width: min(1980px, 100%);
   margin: 0 auto;
-  overflow: hidden;
+  overflow-x: clip;
   border: 1px solid #e6e8e3;
   border-radius: 1px;
   background: #fff;

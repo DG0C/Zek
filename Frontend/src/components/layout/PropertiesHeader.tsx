@@ -155,8 +155,17 @@ export default function PropertiesHeader({
             </>
           ) : (
             <>
-              <NavLink href="/auth?mode=signin">Login</NavLink>
-              <NavLink className="mobile-join" href="/auth">
+              <NavLink
+                href="/auth?mode=signin"
+                onClick={() => setMenuOpen(false)}
+              >
+                Login
+              </NavLink>
+              <NavLink
+                className="mobile-join"
+                href="/auth"
+                onClick={() => setMenuOpen(false)}
+              >
                 Join Now <Arrow />
               </NavLink>
             </>

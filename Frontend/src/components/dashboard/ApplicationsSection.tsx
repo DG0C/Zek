@@ -5,10 +5,12 @@ import type { RentalApplication } from "../../types/buyer-renter"
 
 interface ApplicationsSectionProps {
   onOpenSubmitApp: () => void
+  onMessageAgent?: (propertyId: number) => void
 }
 
 export default function ApplicationsSection({
   onOpenSubmitApp,
+  onMessageAgent,
 }: ApplicationsSectionProps) {
   const { applications } = useProperties()
   const { navigate } = useRouter()
@@ -233,15 +235,17 @@ export default function ApplicationsSection({
                   <div>
                     <small>Reviewing Agent</small>
                     <strong>{app.agentName}</strong>
-                    <span>{app.agentPhone}</span>
+                    <span>Web App Messaging Only</span>
                   </div>
 
-                  <a
-                    href={`tel:${app.agentPhone}`}
+                  <button
+                    type="button"
                     className="btn-agent-call-app"
+                    style={{ border: 0, cursor: "pointer" }}
+                    onClick={() => onMessageAgent?.(app.propertyId)}
                   >
-                    Direct Inquiry Call
-                  </a>
+                    Message Agent in Web App
+                  </button>
                 </div>
               </div>
 

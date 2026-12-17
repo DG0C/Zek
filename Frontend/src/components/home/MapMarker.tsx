@@ -33,17 +33,9 @@ export default function MapMarker({
       }}
       aria-label={`View available property in ${property.location}: ${property.title}`}
     >
-      <button
-        className={`map-marker-avatar ${isSelected ? "active" : ""}`}
-        type="button"
-        aria-label={`View property in ${property.location}`}
-        onClick={(e) => {
-          e.stopPropagation()
-          onSelect?.()
-        }}
-      >
+      <span className={`map-marker-avatar ${isSelected ? "active" : ""}`}>
         <img alt={property.title} src={property.image} />
-      </button>
+      </span>
       <span className="map-marker-name">
         <span className="marker-live-dot" />
         {property.location}

@@ -15,7 +15,7 @@ export const initialInquiries: InquiryMessage[] = [
     preferredDate: "2026-10-25",
     preferredTime: "Morning (10:00 AM)",
     message:
-      "Hello Engr. Damilola, I am looking to purchase the Luxury Alagbaka Villa for our family relocating to Akure from Lagos. I would like to schedule a physical inspection visit and review the Governor's Consent & C of O. Please reach out via WhatsApp.",
+      "Hello Engr. Damilola, I am looking to purchase the Luxury Alagbaka Villa for our family relocating to Akure from Lagos. I would like to schedule a physical inspection visit and review the Governor's Consent & C of O. Please reply in my ZEK Web App inbox.",
     createdAt: "2026-10-22T09:30:00.000Z",
     replies: [],
   },
@@ -37,7 +37,7 @@ export const initialInquiries: InquiryMessage[] = [
       {
         id: "rep-1",
         sender: "agent",
-        text: "Hello Dr. Funmi, thank you for reaching out! Yes, Ijapo Royal Court has complete 24/7 solar inverter backup and dedicated industrial borehole with water filtration. I have sent the annual lease breakdown to your WhatsApp.",
+        text: "Hello Dr. Funmi, thank you for reaching out! Yes, Ijapo Royal Court has complete 24/7 solar inverter backup and dedicated industrial borehole with water filtration. I have shared the annual lease breakdown right here in your ZEK Web App inbox.",
         timestamp: "2026-10-21T15:40:00.000Z",
       },
     ],

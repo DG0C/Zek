@@ -1,14 +1,16 @@
 import { useProperties } from "../../context/PropertyContext"
 import { useRouter } from "../../context/RouterContext"
 import { PinIcon } from "../common/Icons"
-import type { Property, InquiryMessage } from "../../types"
+import type { Agent, Property, InquiryMessage } from "../../types"
 
 interface AgentOverviewProps {
+  currentAgent?: Agent
   onOpenUploadModal: () => void
   onSelectTab: (tab: string) => void
 }
 
 export default function AgentOverview({
+  currentAgent: _currentAgent,
   onOpenUploadModal,
   onSelectTab,
 }: AgentOverviewProps) {
@@ -213,14 +215,14 @@ export default function AgentOverview({
 
           <div className="overview-messages-list">
             {recentMessages.map((msg: InquiryMessage) => {
-              const waNumber = msg.clientPhone.replace(/\D/g, "")
               const isUnread = msg.status === "new"
 
               return (
                 <article
                   key={msg.id}
-                  className={`overview-inquiry-item ${isUnread ? "unread" : ""
-                    }`}
+                  className={`overview-inquiry-item ${
+                    isUnread ? "unread" : ""
+                  }`}
                 >
                   <div className="item-top">
                     <div>
@@ -234,7 +236,7 @@ export default function AgentOverview({
                       </span>
                       {isUnread && <span className="pill-new">NEW</span>}
                     </div>
-                    <small>{msg.clientPhone}</small>
+                    <small>In-App Lead</small>
                   </div>
 
                   {msg.propertyTitle && (
@@ -246,22 +248,12 @@ export default function AgentOverview({
                   <p className="item-snippet">{msg.message}</p>
 
                   <div className="item-footer">
-                    <a
-                      className="btn-mini-wa"
-                      href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
-                        `Hello ${msg.clientName}, I received your inquiry about ${msg.propertyTitle || "properties in Akure"} on ZEK.`,
-                      )}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      WhatsApp Reply
-                    </a>
                     <button
                       type="button"
                       className="btn-mini-view"
                       onClick={() => onSelectTab("Messages")}
                     >
-                      Open Thread &rarr;
+                      Reply in Web App &rarr;
                     </button>
                   </div>
                 </article>

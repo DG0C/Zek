@@ -1,6 +1,15 @@
-import { useState, type FormEvent } from "react"
+import { useState, useEffect, type FormEvent } from "react"
 import { useProperties } from "../../context/PropertyContext"
 import type { ApplicationType } from "../../types/buyer-renter"
+
+function getLocalDateOffset(daysFromToday: number): string {
+  const date = new Date()
+  date.setDate(date.getDate() + daysFromToday)
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
+  return `${year}-${month}-${day}`
+}
 
 interface SubmitApplicationModalProps {
   isOpen: boolean
@@ -25,10 +34,23 @@ export default function SubmitApplicationModal({
     defaultProp?.purpose === "For Rent" ? "Tenancy Lease" : "Purchase Offer",
   )
   const [monthlyIncome, setMonthlyIncome] = useState("₦850,000")
-  const [moveInDate, setMoveInDate] = useState("2026-11-15")
+  const [moveInDate, setMoveInDate] = useState(() => getLocalDateOffset(14))
   const [proposedOffer, setProposedOffer] = useState("")
   const [notes, setNotes] = useState("")
   const [isSuccess, setIsSuccess] = useState(false)
+
+  useEffect(() => {
+    if (isOpen) {
+      const matched =
+        properties.find((p) => p.id === initialPropertyId) || properties[0]
+      if (matched) {
+        setSelectedPropertyId(matched.id)
+        setAppType(
+          matched.purpose === "For Rent" ? "Tenancy Lease" : "Purchase Offer",
+        )
+      }
+    }
+  }, [isOpen, initialPropertyId, properties])
 
   if (!isOpen) return null
 
@@ -55,11 +77,8 @@ export default function SubmitApplicationModal({
         day: "numeric",
         year: "numeric",
       }),
-      agentName: targetProperty.agent?.name || "Engr. Damilola Alabi",
-      agentPhone: targetProperty.agent?.phone || "+234 803 214 5590",
-      agentAvatar:
-        targetProperty.agent?.avatar ||
-        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=80&w=200",
+      agentName: targetProperty.agent?.name || "Pending Admin Assignment",
+      agentAvatar: targetProperty.agent?.avatar || "/zek-logo.png",
       monthlyIncome: monthlyIncome.trim() || undefined,
       moveInDate: moveInDate || undefined,
       documentsSubmitted: [
@@ -184,7 +203,7 @@ export default function SubmitApplicationModal({
                   id="appDate"
                   type="date"
                   value={moveInDate}
-                  min={new Date().toISOString().split("T")[0]}
+                  min={getLocalDateOffset(0)}
                   onChange={(e) => setMoveInDate(e.target.value)}
                   required
                 />

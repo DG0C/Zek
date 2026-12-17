@@ -5,7 +5,7 @@ interface CatalogToolbarProps {
   onSortChange: (sort: string) => void
 }
 
-const PROPERTY_TYPES = ["All", "House", "Villa", "Apartment"]
+const PROPERTY_TYPES = ["All", "House", "Villa", "Apartment", "Bungalow"]
 
 export default function CatalogToolbar({
   activeType,

@@ -161,7 +161,9 @@ export default function AgentSidebar({
           ))}
         </nav>
         <div className="dashboard-mobile-actions">
-          <NavLink href="/properties">View Public Catalog</NavLink>
+          <NavLink href="/properties" onClick={() => setMenuOpen(false)}>
+            View Public Catalog
+          </NavLink>
           <button
             type="button"
             onClick={onSignOut}

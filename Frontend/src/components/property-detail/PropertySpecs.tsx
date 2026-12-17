@@ -1,4 +1,5 @@
 import { PinIcon } from "../common/Icons"
+import NavLink from "../common/NavLink"
 import type { Property } from "../../types"
 
 interface PropertySpecsProps {
@@ -10,13 +11,13 @@ export default function PropertySpecs({ property }: PropertySpecsProps) {
     <>
       {/* Breadcrumb Navigation Trail */}
       <nav className="detail-breadcrumb" aria-label="Breadcrumb">
-        <a href="/" className="crumb-link">
+        <NavLink href="/" className="crumb-link">
           Home
-        </a>
+        </NavLink>
         <span className="crumb-sep">&rsaquo;</span>
-        <a href="/properties" className="crumb-link">
+        <NavLink href="/properties" className="crumb-link">
           Properties
-        </a>
+        </NavLink>
         <span className="crumb-sep">&rsaquo;</span>
         <span className="crumb-link">{property.location.split(",")[0]}</span>
         <span className="crumb-sep">&rsaquo;</span>

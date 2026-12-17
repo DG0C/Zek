@@ -22,6 +22,15 @@
   font-weight: 700;
 }
 
+.messages-filters-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
 .messages-stream {
   display: flex;
   flex-direction: column;
@@ -86,6 +95,35 @@
   border-radius: 4px;
   font-size: 7.5px;
   font-weight: 700;
+}
+
+.tag-buy {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.tag-rent {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.tag-inspection {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.tag-general {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.new-pill {
+  padding: 2px 6px;
+  background: #10b981;
+  color: white;
+  border-radius: 9999px;
+  font-size: 6.5px;
+  font-weight: 800;
 }
 
 .client-contact-meta {
@@ -415,59 +453,4 @@
   margin: 0 0 16px;
   color: #838a7f;
   font-size: 8.5px;
-}
-
-/* ==========================================================================
-   Property Detail Sidebar Inquiry Tab Toggle
-   ========================================================================== */
-
-.sidebar-tab-toggle {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin-bottom: 18px;
-  background: #ecefe9;
-  padding: 3px;
-  border-radius: 8px;
-}
-
-.sidebar-tab-btn {
-  padding: 8px 10px;
-  background: transparent;
-  border: 0;
-  border-radius: 6px;
-  font-size: 8px;
-  font-weight: 600;
-  color: #636b5e;
-  cursor: pointer;
-}
-
-.sidebar-tab-btn.active {
-  background: white;
-  color: #154515;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-}
-
-.inquiry-intent-pills {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.intent-pill {
-  padding: 7px 10px;
-  background: #f7faf5;
-  border: 1px solid #d4ddd0;
-  border-radius: 6px;
-  font-size: 8px;
-  font-weight: 600;
-  color: #555c50;
-  cursor: pointer;
-}
-
-.intent-pill.active {
-  background: #144514;
-  color: white;
-  border-color: #144514;
 }

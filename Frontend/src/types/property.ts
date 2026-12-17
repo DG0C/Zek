@@ -2,9 +2,10 @@ export type PropertyPurpose = "For Sale" | "For Rent"
 export type PropertyStatus = "Available" | "Under Offer" | "Sold" | "Rented"
 
 export interface PropertyAgent {
+  id: number
+  agentIdNumber: string
   name: string
   role: string
-  phone: string
   avatar: string
 }
 

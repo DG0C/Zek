@@ -42,9 +42,10 @@ export const availableProperties: Property[] = [
       "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1000",
     ],
     agent: {
+      id: 1,
+      agentIdNumber: "AKR-101",
       name: "Engr. Damilola Alabi",
       role: "Senior Real Estate Consultant — Akure Metro",
-      phone: "+234 803 214 5590",
       avatar:
         "https://images.unsplash.com/photo-1534528741775-53994a69daeb?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=80&w=200",
     },
@@ -84,9 +85,10 @@ export const availableProperties: Property[] = [
       "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1000",
     ],
     agent: {
+      id: 2,
+      agentIdNumber: "AKR-202",
       name: "Mrs. Folashade Adeyemi",
       role: "Residential Portfolio Lead — Ijapo & GRA",
-      phone: "+234 802 889 1234",
       avatar:
         "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=80&w=200",
     },
@@ -127,9 +129,10 @@ export const availableProperties: Property[] = [
       "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1000",
     ],
     agent: {
+      id: 3,
+      agentIdNumber: "AKR-303",
       name: "Tunde Ojo",
       role: "Client Relations Manager — Oda & Suburbs",
-      phone: "+234 814 556 2200",
       avatar:
         "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=80&w=200",
     },
@@ -170,9 +173,10 @@ export const availableProperties: Property[] = [
       "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1000",
     ],
     agent: {
+      id: 1,
+      agentIdNumber: "AKR-101",
       name: "Engr. Damilola Alabi",
       role: "Senior Real Estate Consultant — Akure Metro",
-      phone: "+234 803 214 5590",
       avatar:
         "https://images.unsplash.com/photo-1534528741775-53994a69daeb?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=80&w=200",
     },
@@ -213,9 +217,10 @@ export const availableProperties: Property[] = [
       "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1000",
     ],
     agent: {
+      id: 3,
+      agentIdNumber: "AKR-303",
       name: "Tunde Ojo",
       role: "Client Relations Manager — Oda & Suburbs",
-      phone: "+234 814 556 2200",
       avatar:
         "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=80&w=200",
     },
@@ -256,9 +261,10 @@ export const availableProperties: Property[] = [
       "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1000",
     ],
     agent: {
+      id: 2,
+      agentIdNumber: "AKR-202",
       name: "Mrs. Folashade Adeyemi",
       role: "Residential Portfolio Lead — Ijapo & GRA",
-      phone: "+234 802 889 1234",
       avatar:
         "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=80&w=200",
     },

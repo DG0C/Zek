@@ -1,25 +1,93 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useProperties } from "../../context/PropertyContext"
 import { useRouter } from "../../context/RouterContext"
 import type { InquiryMessage } from "../../types"
 
-export default function BuyerInquiriesSection() {
-  const { messages, replyToMessage } = useProperties()
+interface BuyerInquiriesSectionProps {
+  initialPropertyId?: number
+  onClearInitialProperty?: () => void
+}
+
+export default function BuyerInquiriesSection({
+  initialPropertyId,
+  onClearInitialProperty,
+}: BuyerInquiriesSectionProps) {
+  const { messages, properties, currentUser, addMessage, replyToMessage } =
+    useProperties()
   const { navigate } = useRouter()
   const [activeThreadId, setActiveThreadId] = useState<string | null>(
     messages.length > 0 ? messages[0].id : null,
   )
   const [replyText, setReplyText] = useState("")
 
+  // In-app new message composer state
+  const [showComposer, setShowComposer] = useState(false)
+  const [selectedPropertyId, setSelectedPropertyId] = useState<number>(
+    initialPropertyId || properties[0]?.id || 1,
+  )
+  const [composerType, setComposerType] =
+    useState<"buy" | "rent" | "inspection">("buy")
+  const [composerText, setComposerText] = useState("")
+
   const activeMessage = messages.find((m) => m.id === activeThreadId)
+
+  useEffect(() => {
+    if (initialPropertyId) {
+      const existing = messages.find((m) => m.propertyId === initialPropertyId)
+      if (existing) {
+        setActiveThreadId(existing.id)
+        setShowComposer(false)
+      } else {
+        setSelectedPropertyId(initialPropertyId)
+        setShowComposer(true)
+      }
+      onClearInitialProperty?.()
+    }
+  }, [initialPropertyId, messages, onClearInitialProperty])
+
+  useEffect(() => {
+    if (messages.length === 0) {
+      if (activeThreadId !== null) setActiveThreadId(null)
+      return
+    }
+    if (!activeThreadId || !messages.some((m) => m.id === activeThreadId)) {
+      setActiveThreadId(messages[0].id)
+    }
+  }, [messages, activeThreadId])
 
   const handleSendReply = (e: React.FormEvent) => {
     e.preventDefault()
     if (!activeThreadId || !replyText.trim()) return
 
-    replyToMessage(activeThreadId, replyText)
+    replyToMessage(activeThreadId, replyText, "client")
     setReplyText("")
   }
+
+  const handleStartNewThread = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!composerText.trim()) return
+    const targetProp =
+      properties.find((p) => p.id === selectedPropertyId) || properties[0]
+
+    const created = addMessage({
+      propertyId: targetProp?.id,
+      propertyTitle: targetProp?.title || "Akure Property Inquiry",
+      clientName: currentUser?.name || "Verified Member",
+      clientPhone: "ZEK In-App Member",
+      clientEmail: currentUser?.email,
+      type: composerType,
+      preferredZone: targetProp?.location,
+      budget: targetProp?.price,
+      message: composerText.trim(),
+    })
+
+    setComposerText("")
+    setShowComposer(false)
+    setActiveThreadId(created.id)
+  }
+
+  const composerProperty =
+    properties.find((p) => p.id === selectedPropertyId) || properties[0]
 
   return (
     <section className="dashboard-section inquiries-section">
@@ -27,19 +95,94 @@ export default function BuyerInquiriesSection() {
         <div>
           <h2>Agent Conversations &amp; Inquiries</h2>
           <p>
-            Communicate directly with registered Akure consultants regarding
-            viewings, tenancy, and offers
+            Communicate exclusively inside the ZEK Web App with Admin-assigned
+            property consultants regarding viewings, tenancy, and offers
           </p>
         </div>
 
         <button
           type="button"
           className="btn-primary-action"
-          onClick={() => navigate("/contact")}
+          onClick={() => setShowComposer((curr) => !curr)}
         >
-          + New Inquiry to Agent
+          {showComposer ? "Close Message Form" : "+ Message Property Agent"}
         </button>
       </div>
+
+      {showComposer && (
+        <form onSubmit={handleStartNewThread} className="inapp-new-thread-box">
+          <div className="inapp-new-thread-head">
+            <strong>New In-App Message to Assigned Agent</strong>
+            <span>
+              Assigned Agent:{" "}
+              <b>
+                {composerProperty?.agent?.name ||
+                  "Pending Admin Assignment (Queued In-App)"}
+              </b>
+            </span>
+          </div>
+
+          <div className="form-row-two">
+            <div className="form-group">
+              <label htmlFor="inapp-prop-select">Select Property</label>
+              <select
+                id="inapp-prop-select"
+                value={selectedPropertyId}
+                onChange={(e) => setSelectedPropertyId(Number(e.target.value))}
+              >
+                {properties.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.title} ({p.location}) —{" "}
+                    {p.agent ? `Agent: ${p.agent.name}` : "Unassigned"}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="inapp-type-select">Inquiry Topic</label>
+              <select
+                id="inapp-type-select"
+                value={composerType}
+                onChange={(e) =>
+                  setComposerType(
+                    e.target.value as "buy" | "rent" | "inspection",
+                  )
+                }
+              >
+                <option value="buy">Purchase Inquiry</option>
+                <option value="rent">Tenancy / Rental Inquiry</option>
+                <option value="inspection">Inspection Scheduling</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="inapp-msg-text">Message</label>
+            <textarea
+              id="inapp-msg-text"
+              rows={2}
+              required
+              placeholder="Write your question or inspection note for the assigned agent..."
+              value={composerText}
+              onChange={(e) => setComposerText(e.target.value)}
+            />
+          </div>
+
+          <div className="modal-actions">
+            <button
+              type="button"
+              className="btn-cancel"
+              onClick={() => setShowComposer(false)}
+            >
+              Cancel
+            </button>
+            <button type="submit" className="btn-submit">
+              Send In-App Message &rarr;
+            </button>
+          </div>
+        </form>
+      )}
 
       {messages.length === 0 ? (
         <div className="dashboard-empty-state">

@@ -1,6 +1,15 @@
-import { useState, type FormEvent } from "react"
+import { useState, useEffect, type FormEvent } from "react"
 import { useProperties } from "../../context/PropertyContext"
 import type { TourType } from "../../types/buyer-renter"
+
+function getLocalDateOffset(daysFromToday: number): string {
+  const date = new Date()
+  date.setDate(date.getDate() + daysFromToday)
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
+  return `${year}-${month}-${day}`
+}
 
 interface BookTourModalProps {
   isOpen: boolean
@@ -22,10 +31,18 @@ export default function BookTourModal({
     defaultProp?.id || 1,
   )
   const [tourType, setTourType] = useState<TourType>("Physical Walkthrough")
-  const [tourDate, setTourDate] = useState("2026-10-27")
+  const [tourDate, setTourDate] = useState(() => getLocalDateOffset(3))
   const [tourTime, setTourTime] = useState("11:00 AM")
   const [notes, setNotes] = useState("")
   const [isSuccess, setIsSuccess] = useState(false)
+
+  useEffect(() => {
+    if (isOpen) {
+      const matched =
+        properties.find((p) => p.id === initialPropertyId) || properties[0]
+      if (matched) setSelectedPropertyId(matched.id)
+    }
+  }, [isOpen, initialPropertyId, properties])
 
   if (!isOpen) return null
 
@@ -44,22 +61,19 @@ export default function BookTourModal({
       propertyImage: targetProperty.image,
       purpose: targetProperty.purpose || "For Sale",
       tourType,
-      date: new Date(tourDate).toLocaleDateString("en-US", {
+      date: new Date(`${tourDate}T12:00:00`).toLocaleDateString("en-US", {
         weekday: "short",
         month: "short",
         day: "numeric",
         year: "numeric",
       }),
       time: tourTime,
-      agentName: targetProperty.agent?.name || "Engr. Damilola Alabi",
-      agentPhone: targetProperty.agent?.phone || "+234 803 214 5590",
-      agentAvatar:
-        targetProperty.agent?.avatar ||
-        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=80&w=200",
+      agentName: targetProperty.agent?.name || "Pending Admin Assignment",
+      agentAvatar: targetProperty.agent?.avatar || "/zek-logo.png",
       meetingPoint:
         tourType === "Physical Walkthrough"
           ? `${targetProperty.location} (Front Security Gate)`
-          : "Google Meet / WhatsApp Video Call",
+          : "ZEK Web App Live Video Session",
       notes: notes.trim() || undefined,
     })
 
@@ -186,7 +200,7 @@ export default function BookTourModal({
                   id="tourDate"
                   type="date"
                   value={tourDate}
-                  min={new Date().toISOString().split("T")[0]}
+                  min={getLocalDateOffset(0)}
                   onChange={(e) => setTourDate(e.target.value)}
                   required
                 />
@@ -218,20 +232,36 @@ export default function BookTourModal({
               />
             </div>
 
-            {targetProperty && (
-              <div className="modal-assigned-agent">
-                <img
-                  src={targetProperty.agent?.avatar}
-                  alt={targetProperty.agent?.name}
-                  className="modal-agent-avatar"
-                />
-                <div>
-                  <small>Assigned Consultant</small>
-                  <strong>{targetProperty.agent?.name}</strong>
-                  <span>{targetProperty.agent?.phone}</span>
+            {targetProperty &&
+              (targetProperty.agent ? (
+                <div className="modal-assigned-agent">
+                  <img
+                    src={targetProperty.agent.avatar}
+                    alt={targetProperty.agent.name}
+                    className="modal-agent-avatar"
+                  />
+                  <div>
+                    <small>Assigned by ZEK Admin</small>
+                    <strong>{targetProperty.agent.name}</strong>
+                    <span>Contact via ZEK Web App Only</span>
+                  </div>
                 </div>
-              </div>
-            )}
+              ) : (
+                <div className="modal-assigned-agent">
+                  <img
+                    src="/zek-logo.png"
+                    alt="ZEK Desk"
+                    className="modal-agent-avatar"
+                  />
+                  <div>
+                    <small>Agent Assignment</small>
+                    <strong>Pending Admin Assignment</strong>
+                    <span>
+                      Agent will be assigned by ZEK Web App Owner / Admin
+                    </span>
+                  </div>
+                </div>
+              ))}
 
             <div className="modal-actions">
               <button type="button" className="btn-cancel" onClick={onClose}>

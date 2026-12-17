@@ -1,13 +1,12 @@
 import Logo from "../common/Logo"
-import NavLink from "../common/NavLink"
 import { propertyPhoto } from "../../data/properties"
 
 export default function AuthVisual() {
   return (
     <section className="auth-visual">
-      <NavLink className="auth-logo" href="/" aria-label="Return to ZEK home">
+      <div className="auth-logo">
         <Logo />
-      </NavLink>
+      </div>
       <div className="auth-visual-copy">
         <p className="eyebrow">
           <span />

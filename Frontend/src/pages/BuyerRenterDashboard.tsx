@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import DashboardSidebar from "../components/dashboard/DashboardSidebar"
 import DashboardTopbar from "../components/dashboard/DashboardTopbar"
 import BuyerRenterSummary from "../components/dashboard/BuyerRenterSummary"
@@ -19,6 +19,8 @@ export default function BuyerRenterDashboard() {
   const [targetPropertyId, setTargetPropertyId] = useState<number | undefined>(
     undefined,
   )
+  const [inquiryTargetPropertyId, setInquiryTargetPropertyId] =
+    useState<number | undefined>(undefined)
   const [modeFilter, setModeFilter] = useState<"All" | "To Buy" | "To Rent">(
     "All",
   )
@@ -31,7 +33,22 @@ export default function BuyerRenterDashboard() {
     properties,
     unreadMessagesCount,
   } = useProperties()
-  const { navigate } = useRouter()
+  const { navigate, search } = useRouter()
+
+  useEffect(() => {
+    const requestedTab = new URLSearchParams(search).get("tab")
+    const validTabs = [
+      "Overview",
+      "Saved Homes",
+      "Inspections & Tours",
+      "Applications",
+      "Inquiries",
+      "Preferences",
+    ]
+    if (requestedTab && validTabs.includes(requestedTab)) {
+      setActiveTab(requestedTab)
+    }
+  }, [search])
 
   const handleOpenBookTour = (propId?: number) => {
     setTargetPropertyId(propId)
@@ -43,12 +60,19 @@ export default function BuyerRenterDashboard() {
     setIsSubmitAppOpen(true)
   }
 
-  const savedPropertiesList = properties.filter((p) =>
-    savedPropertyIds.includes(p.id),
-  )
+  const handleMessageAgentInApp = (propId?: number) => {
+    setInquiryTargetPropertyId(propId)
+    setActiveTab("Inquiries")
+  }
 
   const recommendedHomes = properties
-    .filter((p) => !savedPropertyIds.includes(p.id))
+    .filter((p) => {
+      if (savedPropertyIds.includes(p.id)) return false
+      if (modeFilter === "To Buy")
+        return (p.purpose || "For Sale") === "For Sale"
+      if (modeFilter === "To Rent") return p.purpose === "For Rent"
+      return true
+    })
     .slice(0, 3)
 
   // Gated Portal: Only accessible to users who sign up or log in
@@ -219,8 +243,16 @@ export default function BuyerRenterDashboard() {
                           <div className="next-tour-agent-row">
                             <img src={next.agentAvatar} alt={next.agentName} />
                             <span>
-                              Agent: <strong>{next.agentName}</strong> (
-                              {next.agentPhone})
+                              Agent: <strong>{next.agentName}</strong> &bull;{" "}
+                              <button
+                                type="button"
+                                className="card-heading-link"
+                                onClick={() =>
+                                  handleMessageAgentInApp(next.propertyId)
+                                }
+                              >
+                                Message in App &rarr;
+                              </button>
                             </span>
                           </div>
                         </div>
@@ -304,6 +336,7 @@ export default function BuyerRenterDashboard() {
             {/* Saved Homes Spotlight */}
             <div className="overview-saved-preview">
               <SavedHomesSection
+                modeFilter={modeFilter}
                 onBookTourForProperty={handleOpenBookTour}
                 onApplyForProperty={handleOpenSubmitApp}
               />
@@ -364,20 +397,32 @@ export default function BuyerRenterDashboard() {
 
         {activeTab === "Saved Homes" && (
           <SavedHomesSection
+            modeFilter={modeFilter}
             onBookTourForProperty={handleOpenBookTour}
             onApplyForProperty={handleOpenSubmitApp}
           />
         )}
 
         {activeTab === "Inspections & Tours" && (
-          <ScheduledToursSection onOpenBookTour={() => handleOpenBookTour()} />
+          <ScheduledToursSection
+            onOpenBookTour={() => handleOpenBookTour()}
+            onMessageAgent={handleMessageAgentInApp}
+          />
         )}
 
         {activeTab === "Applications" && (
-          <ApplicationsSection onOpenSubmitApp={() => handleOpenSubmitApp()} />
+          <ApplicationsSection
+            onOpenSubmitApp={() => handleOpenSubmitApp()}
+            onMessageAgent={handleMessageAgentInApp}
+          />
         )}
 
-        {activeTab === "Inquiries" && <BuyerInquiriesSection />}
+        {activeTab === "Inquiries" && (
+          <BuyerInquiriesSection
+            initialPropertyId={inquiryTargetPropertyId}
+            onClearInitialProperty={() => setInquiryTargetPropertyId(undefined)}
+          />
+        )}
 
         {activeTab === "Preferences" && <PreferencesSection />}
       </main>

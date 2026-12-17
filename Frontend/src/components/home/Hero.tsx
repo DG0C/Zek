@@ -33,7 +33,40 @@ export default function Hero() {
     }
   }
 
-  const handleSearch = (location: string, _type: string, _price: string) => {
+  const handleSearch = (location: string, type: string, price: string) => {
+    const matchesPrice = (propPrice: string) => {
+      const numeric = parseFloat(propPrice.replace(/[^\d.]/g, "")) || 0
+      if (price === "Under ₦35,000,000") return numeric < 35_000_000
+      if (price === "₦35M - ₦65M")
+        return numeric >= 35_000_000 && numeric <= 65_000_000
+      if (price === "₦65M - ₦100M")
+        return numeric >= 65_000_000 && numeric <= 100_000_000
+      if (price === "₦100M+") return numeric >= 100_000_000
+      return true
+    }
+
+    const matchesLocation = (propLocation: string) =>
+      location === "All Locations" ||
+      location === "Akure (All Areas)" ||
+      propLocation.toLowerCase().includes(location.toLowerCase()) ||
+      location.toLowerCase().includes(propLocation.toLowerCase())
+
+    const matchesType = (propType: string) =>
+      type === "All Types" ||
+      type.toLowerCase().includes(propType.toLowerCase())
+
+    const exactMatch = mapProperties.find(
+      (p) =>
+        matchesLocation(p.location) &&
+        matchesType(p.type) &&
+        matchesPrice(p.price),
+    )
+
+    if (exactMatch) {
+      setSelectedProperty(exactMatch)
+      return
+    }
+
     handleLocationSelect(location)
   }
 
@@ -45,8 +78,7 @@ export default function Hero() {
           What is ZEK?
         </p>
         <h1>
-          Live in a comfortable space{" "}
-          <br className="desktop-break" />
+          Live in a comfortable space <br className="desktop-break" />
           within <em>Akure</em> Ondo State
         </h1>
         <p className="hero-subtitle">

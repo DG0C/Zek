@@ -12,7 +12,7 @@ export default function BuyerRenterSummary({
   onOpenBookTour,
   onSelectTab,
 }: BuyerRenterSummaryProps) {
-  const { savedPropertyIds, tours, applications, messages } = useProperties()
+  const { savedPropertyIds, tours, applications } = useProperties()
   const { navigate } = useRouter()
 
   const activeToursCount = tours.filter((t) => t.status !== "Cancelled").length

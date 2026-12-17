@@ -118,7 +118,9 @@ export default function DashboardSidebar({
           <NavLink href="/properties" onClick={() => setMenuOpen(false)}>
             Browse Properties
           </NavLink>
-          <NavLink href="/signed-out">Sign out</NavLink>
+          <NavLink href="/signed-out" onClick={() => setMenuOpen(false)}>
+            Sign out
+          </NavLink>
         </div>
       </div>
     </aside>

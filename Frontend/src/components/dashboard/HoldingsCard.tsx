@@ -1,6 +1,7 @@
 import Arrow from "../common/Arrow"
 import NavLink from "../common/NavLink"
 import { availableProperties } from "../../data/properties"
+import { useRouter } from "../../context/RouterContext"
 
 interface HoldingItem {
   id: number
@@ -13,6 +14,7 @@ interface HoldingItem {
 }
 
 export default function HoldingsCard() {
+  const { navigate } = useRouter()
   const holdings: HoldingItem[] = availableProperties
     .slice(0, 3)
     .map((property, index) => ({
@@ -56,7 +58,11 @@ export default function HoldingsCard() {
               <span>Ownership</span>
               <strong>{property.ownership}</strong>
             </div>
-            <button aria-label={`View ${property.title}`} type="button">
+            <button
+              aria-label={`View ${property.title}`}
+              onClick={() => navigate(`/property/${property.id}`)}
+              type="button"
+            >
               <Arrow />
             </button>
           </article>

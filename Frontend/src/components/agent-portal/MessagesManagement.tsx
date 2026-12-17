@@ -6,6 +6,7 @@ import type { InquiryMessage } from "../../types"
 export default function MessagesManagement() {
   const {
     messages,
+    properties,
     unreadMessagesCount,
     updateMessageStatus,
     replyToMessage,
@@ -49,10 +50,6 @@ export default function MessagesManagement() {
     replyToMessage(messageId, text.trim())
     setReplyTextMap((prev) => ({ ...prev, [messageId]: "" }))
     setExpandedReplyId(null)
-  }
-
-  const cleanPhoneForWhatsApp = (phone: string) => {
-    return phone.replace(/\D/g, "")
   }
 
   const formatTimestamp = (isoString: string) => {
@@ -152,19 +149,15 @@ export default function MessagesManagement() {
         <div className="messages-stream">
           {filteredMessages.map((msg: InquiryMessage) => {
             const isUnread = msg.status === "new"
-            const waNumber = cleanPhoneForWhatsApp(msg.clientPhone)
             const initials = msg.clientName
               .split(" ")
               .map((n) => n[0])
               .join("")
               .slice(0, 2)
               .toUpperCase()
-
-            const whatsappMessage = encodeURIComponent(
-              `Hello ${msg.clientName}, this is Engr. Damilola from ZEK Real Estate regarding your inquiry about ${
-                msg.propertyTitle || "properties in Akure"
-              }. How can I assist you with your inspection / purchase today?`,
-            )
+            const linkedProp = msg.propertyId
+              ? properties.find((p) => p.id === msg.propertyId)
+              : undefined
 
             const typeLabel =
               msg.type === "buy"
@@ -192,10 +185,11 @@ export default function MessagesManagement() {
                         {isUnread && <span className="new-pill">NEW LEAD</span>}
                       </div>
                       <div className="client-contact-meta">
-                        <span>📞 {msg.clientPhone}</span>
-                        {msg.clientEmail && <span>✉️ {msg.clientEmail}</span>}
+                        <span className="time-ago">
+                          ZEK Web App Thread Only
+                        </span>
                         {msg.preferredZone && (
-                          <span>📍 Zone: {msg.preferredZone}</span>
+                          <span>Zone: {msg.preferredZone}</span>
                         )}
                         <span className="time-ago">
                           {formatTimestamp(msg.createdAt)}
@@ -228,9 +222,12 @@ export default function MessagesManagement() {
                 {/* Property Context Box (if linked to a specific house) */}
                 {msg.propertyTitle && (
                   <div className="inquiry-property-ref">
-                    <span className="ref-icon">🏠</span>
                     <span>
-                      Interested in: <strong>{msg.propertyTitle}</strong>
+                      Property: <strong>{msg.propertyTitle}</strong> &bull;
+                      Assigned Agent:{" "}
+                      <strong>
+                        {linkedProp?.agent?.name || "Pending Admin Assignment"}
+                      </strong>
                     </span>
                     {msg.propertyId && (
                       <button
@@ -279,7 +276,11 @@ export default function MessagesManagement() {
                     {msg.replies.map((reply) => (
                       <div key={reply.id} className="reply-bubble">
                         <div className="reply-header">
-                          <strong>Agent (You)</strong>
+                          <strong>
+                            {reply.sender === "client"
+                              ? `${msg.clientName} (Client)`
+                              : "Agent (You)"}
+                          </strong>
                           <small>{formatTimestamp(reply.timestamp)}</small>
                         </div>
                         <p>{reply.text}</p>
@@ -288,58 +289,9 @@ export default function MessagesManagement() {
                   </div>
                 )}
 
-                {/* Quick Action Buttons */}
+                {/* In-App Only Action Buttons */}
                 <div className="inquiry-actions-row">
                   <div className="direct-outreach-btns">
-                    {/* WhatsApp Direct */}
-                    <a
-                      className="btn-whatsapp-direct"
-                      href={`https://wa.me/${waNumber}?text=${whatsappMessage}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={() => {
-                        if (msg.status === "new") {
-                          updateMessageStatus(msg.id, "contacted")
-                        }
-                      }}
-                    >
-                      <svg
-                        fill="currentColor"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        width="16"
-                      >
-                        <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.79 14.05c-.24.67-1.39 1.29-1.93 1.37-.51.08-1.18.12-3.39-.77-2.63-1.07-4.32-3.77-4.45-3.95-.13-.18-1.07-1.42-1.07-2.71 0-1.29.68-1.92.92-2.18.24-.26.53-.33.7-.33.18 0 .35 0 .5.01.16.01.37-.06.58.44.22.52.74 1.8.8 1.93.07.13.11.29.02.46-.09.18-.13.29-.26.44-.13.15-.28.34-.4.46-.13.13-.26.27-.11.53.15.26.67 1.1 1.44 1.78.99.88 1.83 1.15 2.09 1.28.26.13.42.11.57-.07.15-.18.66-.77.84-1.03.18-.26.35-.22.59-.13.24.09 1.54.73 1.8.86.26.13.44.2.5.31.07.11.07.64-.17 1.31z" />
-                      </svg>
-                      <span>Chat on WhatsApp</span>
-                    </a>
-
-                    {/* Phone Call */}
-                    <a
-                      className="btn-call-direct"
-                      href={`tel:${msg.clientPhone}`}
-                      onClick={() => {
-                        if (msg.status === "new") {
-                          updateMessageStatus(msg.id, "contacted")
-                        }
-                      }}
-                    >
-                      <svg
-                        fill="none"
-                        height="15"
-                        stroke="currentColor"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="1.8"
-                        viewBox="0 0 24 24"
-                        width="15"
-                      >
-                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                      </svg>
-                      <span>Call Buyer</span>
-                    </a>
-
-                    {/* Toggle Reply Box */}
                     <button
                       type="button"
                       className="btn-reply-toggle"
@@ -349,7 +301,7 @@ export default function MessagesManagement() {
                         )
                       }
                     >
-                      <span>✏️ Add Note / Send Reply</span>
+                      <span>Reply in Web App / Add Note</span>
                     </button>
                   </div>
 
