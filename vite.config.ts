@@ -1,9 +1,16 @@
-import { defineConfig, type HtmlTagDescriptor, type Plugin } from "vite"
+import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
+import fs from "node:fs"
 import path from "node:path"
+import { fileURLToPath } from "node:url"
+import fs from "node:fs"
+import { fileURLToPath } from "node:url"
 
-import siteConfiguration from "./.figma/make/site.json" with { type: "json" }
+const rootDir = path.dirname(fileURLToPath(import.meta.url))
+const siteConfiguration = loadSiteConfiguration(
+  path.resolve(rootDir, "./.figma/make/site.json"),
+)
 
 // Vite config — https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
@@ -11,13 +18,11 @@ export default defineConfig(({ mode }) => {
   const emitSourcemaps = mode === "development"
 
   return {
-    root: path.resolve(import.meta.dirname, "./Frontend"),
-    publicDir: path.resolve(import.meta.dirname, "./Frontend/public"),
-    base: process.env.FIGMA_PUBLIC_URL
-      ? `${process.env.FIGMA_PUBLIC_URL}/`
-      : "/",
+    root: path.resolve(rootDir, "./Frontend"),
+    publicDir: path.resolve(rootDir, "./Frontend/public"),
+    base: resolveBaseUrl(process.env.FIGMA_PUBLIC_URL),
     build: {
-      outDir: path.resolve(import.meta.dirname, "./dist"),
+      outDir: path.resolve(rootDir, "./dist"),
       emptyOutDir: true,
       sourcemap: emitSourcemaps ? "inline" : false,
       minify: !emitSourcemaps,
@@ -32,12 +37,12 @@ export default defineConfig(({ mode }) => {
     ],
     resolve: {
       alias: {
-        "@": path.resolve(import.meta.dirname, "./Frontend/src"),
+        "@": path.resolve(rootDir, "./Frontend/src"),
       },
     },
     server: {
       host: process.env.FIGMA_DEV_SERVER_HOST || "0.0.0.0",
-      port: parseInt(process.env.PORT || "8443"),
+      port: resolvePort(process.env.PORT, 8443),
       strictPort: true,
       watch: {
         ignored: ["**/.figma/**"],
@@ -45,10 +50,33 @@ export default defineConfig(({ mode }) => {
     },
     preview: {
       host: process.env.FIGMA_DEV_SERVER_HOST || "0.0.0.0",
-      port: parseInt(process.env.PORT || "8443"),
+      port: resolvePort(process.env.PORT, 8443),
     },
   }
 })
+
+function resolveBaseUrl(rawUrl: string | undefined): string {
+  const trimmed = rawUrl?.trim()
+  if (!trimmed || trimmed === "/") return "/"
+  const cleaned = trimmed.replace(/\/+$/, "")
+  return cleaned ? `${cleaned}/` : "/"
+}
+
+function resolvePort(rawPort: string | undefined, fallback = 8443): number {
+  const parsed = Number.parseInt(rawPort ?? "", 10)
+  return Number.isInteger(parsed) && parsed >= 1 && parsed <= 65535
+    ? parsed
+    : fallback
+}
+
+function loadSiteConfiguration(filePath: string): FigmaSiteConfiguration {
+  if (!fs.existsSync(filePath)) return {}
+  try {
+    return JSON.parse(fs.readFileSync(filePath, "utf-8")) as FigmaSiteConfiguration
+  } catch {
+    return {}
+  }
+}
 
 type FigmaSiteConfiguration = {
   title?: string
@@ -74,29 +102,14 @@ type FigmaSiteConfiguration = {
   }
   accessibility?: {
     addBypassLinks?: boolean
+    ignoreReducedMotion?: boolean
   }
 }
 
-/** Applies /.figma/make/site.json to the generated document shell. */
-function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
-  function sanitizeHtmlValue(value: string | undefined): string {
-    return value?.replace(/[^a-zA-Z0-9_-]/g, "") || ""
-  }
-  function escapeHtmlText(value: string): string {
-    return value
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-  }
-  function replaceHtmlCommentSlot(
-    html: string,
-    slotName: string,
-    content: string,
-  ): string {
-    return html.replace(`<!-- ${slotName} -->`, content)
-  }
+const projectRoot = getProjectRoot()
+const isSubfolder = projectRoot !== __dirname
 
-  const title = config.title ?? "Figma Make App"
+  const title = config.title ?? "ZEK"
   const description = config.description ?? ""
   // Imported HTML keeps its own favicon; new Makes default to the Make product icon.
   const favicon = config.icons?.icon ?? "/favicon.svg"
@@ -123,8 +136,8 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
         res.end(robotsTxt)
       })
     },
-    generateBundle() {
-      if (!robotsTxt) return
+  },
+})
 
       this.emitFile({
         type: "asset",
@@ -137,11 +150,18 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
       handler(html) {
         let result = html
         result = replaceHtmlCommentSlot(result, "figma:lang", language)
-        result = replaceHtmlCommentSlot(
-          result,
-          "figma:title",
-          escapeHtmlText(title),
-        )
+        if (result.includes("<!-- figma:title -->")) {
+          result = replaceHtmlCommentSlot(
+            result,
+            "figma:title",
+            escapeHtmlText(title),
+          )
+        } else {
+          result = result.replace(
+            /<title>[\s\S]*?<\/title>/i,
+            `<title>${escapeHtmlText(title)}</title>`,
+          )
+        }
         result = replaceHtmlCommentSlot(result, "figma:head-start", headStart)
         result = replaceHtmlCommentSlot(result, "figma:head-end", headEnd)
         result = replaceHtmlCommentSlot(result, "figma:body-start", bodyStart)
@@ -327,6 +347,7 @@ function figmaErrorOverlayReplay(): Plugin {
  */
 function figmaReactRefreshBoundaryFallback(): Plugin {
   type ModuleNode = import("vite").ModuleNode
+  const normalizeId = (rawId: string) => rawId.replace(/\\/g, "/")
   const hadRefreshBoundary = new Map<string, boolean>()
   const lostRefreshBoundaries = new Set<string>()
   let sendFullReload: (() => void) | null = null
@@ -348,7 +369,9 @@ function figmaReactRefreshBoundaryFallback(): Plugin {
         if (!current || visited.has(current)) continue
         visited.add(current)
 
-        const moduleId = current.id?.split("?")[0]
+        const moduleId = current.id
+          ? normalizeId(current.id).split("?")[0]
+          : undefined
         if (moduleId && lostRefreshBoundaries.has(moduleId)) {
           const invalidated = new Set<ModuleNode>()
           for (const updatedModule of modules) {
@@ -367,10 +390,14 @@ function figmaReactRefreshBoundaryFallback(): Plugin {
       }
     },
     transform(code, id) {
-      if (!/\.[jt]sx?(?:\?|$)/.test(id) || id.includes("/node_modules/"))
+      const normalizedId = normalizeId(id)
+      if (
+        !/\.[jt]sx?(?:\?|$)/.test(normalizedId) ||
+        normalizedId.includes("/node_modules/")
+      )
         return null
 
-      const moduleId = id.split("?")[0] ?? id
+      const moduleId = normalizedId.split("?")[0] ?? normalizedId
       const hasRefreshBoundary = code.includes("registerExportsForReactRefresh")
       const previousHadRefreshBoundary = hadRefreshBoundary.get(moduleId)
       hadRefreshBoundary.set(moduleId, hasRefreshBoundary)
