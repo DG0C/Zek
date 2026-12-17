@@ -109,148 +109,148 @@ type FigmaSiteConfiguration = {
 const projectRoot = getProjectRoot()
 const isSubfolder = projectRoot !== __dirname
 
-  const title = config.title ?? "ZEK"
-  const description = config.description ?? ""
-  // Imported HTML keeps its own favicon; new Makes default to the Make product icon.
-  const favicon = config.icons?.icon ?? "/favicon.svg"
-  const socialImage = config.openGraph?.image ?? ""
-  const language = sanitizeHtmlValue(config.language) || "en"
-  const googleAnalyticsId = sanitizeHtmlValue(
-    config.analytics?.googleAnalyticsId,
-  )
-  const headStart = config.customScripts?.headStart ?? ""
-  const headEnd = config.customScripts?.headEnd ?? ""
-  const bodyStart = config.customScripts?.bodyStart ?? ""
-  const bodyEnd = config.customScripts?.bodyEnd ?? ""
-  const robotsTxt =
-    config.robots?.index === false ? "User-agent: *\nDisallow: /\n" : ""
+const title = config.title ?? "ZEK"
+const description = config.description ?? ""
+// Imported HTML keeps its own favicon; new Makes default to the Make product icon.
+const favicon = config.icons?.icon ?? "/favicon.svg"
+const socialImage = config.openGraph?.image ?? ""
+const language = sanitizeHtmlValue(config.language) || "en"
+const googleAnalyticsId = sanitizeHtmlValue(
+  config.analytics?.googleAnalyticsId,
+)
+const headStart = config.customScripts?.headStart ?? ""
+const headEnd = config.customScripts?.headEnd ?? ""
+const bodyStart = config.customScripts?.bodyStart ?? ""
+const bodyEnd = config.customScripts?.bodyEnd ?? ""
+const robotsTxt =
+  config.robots?.index === false ? "User-agent: *\nDisallow: /\n" : ""
 
-  return {
-    name: "figma-site-configuration",
-    configureServer(server) {
-      server.middlewares.use((req, res, next) => {
-        if (!robotsTxt || req.url?.split("?")[0] !== "/robots.txt")
-          return next()
+return {
+  name: "figma-site-configuration",
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      if (!robotsTxt || req.url?.split("?")[0] !== "/robots.txt")
+        return next()
 
-        res.setHeader("Content-Type", "text/plain; charset=utf-8")
-        res.end(robotsTxt)
-      })
-    },
+      res.setHeader("Content-Type", "text/plain; charset=utf-8")
+      res.end(robotsTxt)
+    })
   },
+},
 })
 
-      this.emitFile({
-        type: "asset",
-        fileName: "robots.txt",
-        source: robotsTxt,
-      })
+this.emitFile({
+  type: "asset",
+  fileName: "robots.txt",
+  source: robotsTxt,
+})
     },
-    transformIndexHtml: {
-      order: "pre",
-      handler(html) {
-        let result = html
-        result = replaceHtmlCommentSlot(result, "figma:lang", language)
-        if (result.includes("<!-- figma:title -->")) {
-          result = replaceHtmlCommentSlot(
-            result,
-            "figma:title",
-            escapeHtmlText(title),
-          )
-        } else {
-          result = result.replace(
-            /<title>[\s\S]*?<\/title>/i,
-            `<title>${escapeHtmlText(title)}</title>`,
-          )
-        }
-        result = replaceHtmlCommentSlot(result, "figma:head-start", headStart)
-        result = replaceHtmlCommentSlot(result, "figma:head-end", headEnd)
-        result = replaceHtmlCommentSlot(result, "figma:body-start", bodyStart)
-        result = replaceHtmlCommentSlot(result, "figma:body-end", bodyEnd)
+transformIndexHtml: {
+  order: "pre",
+    handler(html) {
+    let result = html
+    result = replaceHtmlCommentSlot(result, "figma:lang", language)
+    if (result.includes("<!-- figma:title -->")) {
+      result = replaceHtmlCommentSlot(
+        result,
+        "figma:title",
+        escapeHtmlText(title),
+      )
+    } else {
+      result = result.replace(
+        /<title>[\s\S]*?<\/title>/i,
+        `<title>${escapeHtmlText(title)}</title>`,
+      )
+    }
+    result = replaceHtmlCommentSlot(result, "figma:head-start", headStart)
+    result = replaceHtmlCommentSlot(result, "figma:head-end", headEnd)
+    result = replaceHtmlCommentSlot(result, "figma:body-start", bodyStart)
+    result = replaceHtmlCommentSlot(result, "figma:body-end", bodyEnd)
 
-        const tags: HtmlTagDescriptor[] = []
-        if (description) {
-          tags.push({
-            tag: "meta",
-            attrs: { name: "description", content: description },
-            injectTo: "head",
-          })
-        }
-        if (config.robots?.index === false) {
-          tags.push({
-            tag: "meta",
-            attrs: { name: "robots", content: "noindex, nofollow" },
-            injectTo: "head",
-          })
-        }
-        if (favicon) {
-          tags.push({
-            tag: "link",
-            attrs: { rel: "icon", href: favicon },
-            injectTo: "head",
-          })
-        }
-        if (title) {
-          tags.push({
-            tag: "meta",
-            attrs: { property: "og:title", content: title },
-            injectTo: "head",
-          })
-        }
-        if (description) {
-          tags.push({
-            tag: "meta",
-            attrs: { property: "og:description", content: description },
-            injectTo: "head",
-          })
-        }
-        if (socialImage) {
-          tags.push(
-            {
-              tag: "meta",
-              attrs: { property: "og:image", content: socialImage },
-              injectTo: "head",
-            },
-            {
-              tag: "meta",
-              attrs: { name: "twitter:card", content: "summary_large_image" },
-              injectTo: "head",
-            },
-            {
-              tag: "meta",
-              attrs: { name: "twitter:image", content: socialImage },
-              injectTo: "head",
-            },
-          )
-        }
+    const tags: HtmlTagDescriptor[] = []
+    if (description) {
+      tags.push({
+        tag: "meta",
+        attrs: { name: "description", content: description },
+        injectTo: "head",
+      })
+    }
+    if (config.robots?.index === false) {
+      tags.push({
+        tag: "meta",
+        attrs: { name: "robots", content: "noindex, nofollow" },
+        injectTo: "head",
+      })
+    }
+    if (favicon) {
+      tags.push({
+        tag: "link",
+        attrs: { rel: "icon", href: favicon },
+        injectTo: "head",
+      })
+    }
+    if (title) {
+      tags.push({
+        tag: "meta",
+        attrs: { property: "og:title", content: title },
+        injectTo: "head",
+      })
+    }
+    if (description) {
+      tags.push({
+        tag: "meta",
+        attrs: { property: "og:description", content: description },
+        injectTo: "head",
+      })
+    }
+    if (socialImage) {
+      tags.push(
+        {
+          tag: "meta",
+          attrs: { property: "og:image", content: socialImage },
+          injectTo: "head",
+        },
+        {
+          tag: "meta",
+          attrs: { name: "twitter:card", content: "summary_large_image" },
+          injectTo: "head",
+        },
+        {
+          tag: "meta",
+          attrs: { name: "twitter:image", content: socialImage },
+          injectTo: "head",
+        },
+      )
+    }
 
-        if (googleAnalyticsId) {
-          tags.push(
-            {
-              tag: "script",
-              attrs: {
-                async: true,
-                src: `https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}`,
-              },
-              injectTo: "head",
-            },
-            {
-              tag: "script",
-              children: `
+    if (googleAnalyticsId) {
+      tags.push(
+        {
+          tag: "script",
+          attrs: {
+            async: true,
+            src: `https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}`,
+          },
+          injectTo: "head",
+        },
+        {
+          tag: "script",
+          children: `
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', ${JSON.stringify(googleAnalyticsId)});
 `,
-              injectTo: "head",
-            },
-          )
-        }
+          injectTo: "head",
+        },
+      )
+    }
 
-        if (config.accessibility?.addBypassLinks) {
-          tags.push(
-            {
-              tag: "style",
-              children: `
+    if (config.accessibility?.addBypassLinks) {
+      tags.push(
+        {
+          tag: "style",
+          children: `
   .figma-bypass-link {
     position: fixed;
     top: 8px;
@@ -268,23 +268,23 @@ const isSubfolder = projectRoot !== __dirname
     transform: translateY(0);
   }
 `,
-              injectTo: "head",
-            },
-            {
-              tag: "a",
-              attrs: { class: "figma-bypass-link", href: "#root" },
-              children: "Skip to content",
-              injectTo: "body-prepend",
-            },
-          )
-        }
+          injectTo: "head",
+        },
+        {
+          tag: "a",
+          attrs: { class: "figma-bypass-link", href: "#root" },
+          children: "Skip to content",
+          injectTo: "body-prepend",
+        },
+      )
+    }
 
-        return {
-          html: result,
-          tags,
-        }
-      },
-    },
+    return {
+      html: result,
+      tags,
+    }
+  },
+},
   }
 }
 
