@@ -18,7 +18,9 @@ export default defineConfig(({ mode }) => {
   return {
     base: resolveBaseUrl(process.env.FIGMA_PUBLIC_URL),
     build: {
-      outDir: path.resolve(frontendDir, "../dist"),
+      outDir: process.env.VERCEL
+        ? path.resolve(frontendDir, "./dist")
+        : path.resolve(frontendDir, "../dist"),
       emptyOutDir: true,
       sourcemap: emitSourcemaps ? "inline" : false,
       minify: !emitSourcemaps,
