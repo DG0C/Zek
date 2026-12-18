@@ -26,8 +26,30 @@ import type {
   BuyerRenterPreferences,
   UserAccount,
 } from "../types"
+import {
+  assignAgentRequest,
+  bookTourRequest,
+  cancelTourRequest,
+  clearUserToken,
+  createInquiryRequest,
+  createPropertyRequest,
+  deleteInquiryRequest,
+  deletePropertyRequest,
+  fetchBootstrap,
+  registerAgentRequest,
+  replyToInquiryRequest,
+  resetBackendRequest,
+  setUserToken,
+  submitApplicationRequest,
+  toggleSavedPropertyRequest,
+  updateInquiryStatusRequest,
+  updatePreferencesRequest,
+  updatePropertyRequest,
+  userLoginRequest,
+} from "../services/backendApi"
 
 interface PropertyContextType {
+  isBackendConnected: boolean
   currentUser: UserAccount | null
   isLoggedIn: boolean
   login: (userData: {
@@ -87,6 +109,7 @@ const STORAGE_KEY_AGENTS = "zek_agents_v1"
 const PropertyContext = createContext<PropertyContextType | null>(null)
 
 export function PropertyProvider({ children }: { children: ReactNode }) {
+  const [isBackendConnected, setIsBackendConnected] = useState(false)
   const [properties, setProperties] = useState<Property[]>(() => {
     if (typeof window === "undefined") return defaultProperties
     try {
@@ -300,6 +323,31 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // Hydrate initial state from backend API when available (falls back cleanly to localStorage offline)
+  useEffect(() => {
+    let active = true
+    fetchBootstrap()
+      .then((data) => {
+        if (!active) return
+        if (Array.isArray(data.properties)) setProperties(data.properties)
+        if (Array.isArray(data.agents)) setAgents(data.agents)
+        if (Array.isArray(data.messages)) setMessages(data.messages)
+        if (Array.isArray(data.tours)) setTours(data.tours)
+        if (Array.isArray(data.applications)) setApplications(data.applications)
+        if (data.preferences) setPreferences(data.preferences)
+        if (Array.isArray(data.savedPropertyIds))
+          setSavedPropertyIds(data.savedPropertyIds)
+        setIsBackendConnected(true)
+      })
+      .catch(() => {
+        // Static-only or offline fallback remains active via localStorage
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
   const addProperty = (
     newPropData: Omit<Property, "id"> & { id?: number },
   ): Property => {
@@ -317,6 +365,16 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
     }
 
     setProperties((prev) => [createdProperty, ...prev])
+    void createPropertyRequest({ ...newPropData, id: nextId })
+      .then(({ property }) => {
+        setIsBackendConnected(true)
+        setProperties((prev) =>
+          prev.map((p) => (p.id === nextId ? property : p)),
+        )
+      })
+      .catch(() => {
+        // Fallback persists in localStorage
+      })
     return createdProperty
   }
 
@@ -324,10 +382,25 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
     setProperties((prev) =>
       prev.map((p) => (p.id === id ? { ...p, ...data } : p)),
     )
+    void updatePropertyRequest(id, data)
+      .then(({ property }) => {
+        setIsBackendConnected(true)
+        setProperties((prev) => prev.map((p) => (p.id === id ? property : p)))
+      })
+      .catch(() => {
+        // Fallback persists in localStorage
+      })
   }
 
   const deleteProperty = (id: number) => {
     setProperties((prev) => prev.filter((p) => p.id !== id))
+    void deletePropertyRequest(id)
+      .then(() => {
+        setIsBackendConnected(true)
+      })
+      .catch(() => {
+        // Fallback persists in localStorage
+      })
   }
 
   const assignAgentToProperty = (
@@ -384,6 +457,17 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
           : a,
       ),
     )
+
+    void assignAgentRequest(propertyId, agentId)
+      .then(({ property }) => {
+        setIsBackendConnected(true)
+        setProperties((prev) =>
+          prev.map((p) => (p.id === propertyId ? property : p)),
+        )
+      })
+      .catch(() => {
+        // Fallback persists in localStorage
+      })
   }
 
   const registerAgent = (agentData: {
@@ -415,6 +499,14 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
     }
 
     setAgents((prev) => [newAgent, ...prev])
+    void registerAgentRequest(agentData)
+      .then(({ agent }) => {
+        setIsBackendConnected(true)
+        setAgents((prev) => prev.map((a) => (a.id === newAgent.id ? agent : a)))
+      })
+      .catch(() => {
+        // Fallback persists in localStorage
+      })
     return newAgent
   }
 
@@ -432,6 +524,16 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
     }
 
     setMessages((prev) => [newMessage, ...prev])
+    void createInquiryRequest(msgData)
+      .then(({ inquiry }) => {
+        setIsBackendConnected(true)
+        setMessages((prev) =>
+          prev.map((m) => (m.id === newMessage.id ? inquiry : m)),
+        )
+      })
+      .catch(() => {
+        // Fallback persists in localStorage
+      })
     return newMessage
   }
 
@@ -440,6 +542,14 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
     status: InquiryMessage["status"],
   ) => {
     setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, status } : m)))
+    void updateInquiryStatusRequest(id, status)
+      .then(({ inquiry }) => {
+        setIsBackendConnected(true)
+        setMessages((prev) => prev.map((m) => (m.id === id ? inquiry : m)))
+      })
+      .catch(() => {
+        // Fallback persists in localStorage
+      })
   }
 
   const replyToMessage = (
@@ -469,10 +579,26 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
           : m,
       ),
     )
+
+    void replyToInquiryRequest(id, text, sender)
+      .then(({ inquiry }) => {
+        setIsBackendConnected(true)
+        setMessages((prev) => prev.map((m) => (m.id === id ? inquiry : m)))
+      })
+      .catch(() => {
+        // Fallback persists in localStorage
+      })
   }
 
   const deleteMessage = (id: string) => {
     setMessages((prev) => prev.filter((m) => m.id !== id))
+    void deleteInquiryRequest(id)
+      .then(() => {
+        setIsBackendConnected(true)
+      })
+      .catch(() => {
+        // Fallback persists in localStorage
+      })
   }
 
   // Buyer / Renter Dashboard helpers
@@ -480,6 +606,14 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
     setSavedPropertyIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     )
+    void toggleSavedPropertyRequest(id)
+      .then(({ savedPropertyIds: nextIds }) => {
+        setIsBackendConnected(true)
+        setSavedPropertyIds(nextIds)
+      })
+      .catch(() => {
+        // Fallback persists in localStorage
+      })
   }
 
   const isPropertySaved = (id: number) => savedPropertyIds.includes(id)
@@ -493,6 +627,14 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
       status: "Confirmed",
     }
     setTours((prev) => [newTour, ...prev])
+    void bookTourRequest(tourData)
+      .then(({ tour }) => {
+        setIsBackendConnected(true)
+        setTours((prev) => prev.map((t) => (t.id === newTour.id ? tour : t)))
+      })
+      .catch(() => {
+        // Fallback persists in localStorage
+      })
     return newTour
   }
 
@@ -502,6 +644,14 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
         t.id === id ? { ...t, status: "Cancelled" as const } : t,
       ),
     )
+    void cancelTourRequest(id)
+      .then(({ tour }) => {
+        setIsBackendConnected(true)
+        setTours((prev) => prev.map((t) => (t.id === id ? tour : t)))
+      })
+      .catch(() => {
+        // Fallback persists in localStorage
+      })
   }
 
   const submitApplication = (
@@ -514,11 +664,29 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
       currentStep: 1,
     }
     setApplications((prev) => [newApp, ...prev])
+    void submitApplicationRequest(appData)
+      .then(({ application }) => {
+        setIsBackendConnected(true)
+        setApplications((prev) =>
+          prev.map((a) => (a.id === newApp.id ? application : a)),
+        )
+      })
+      .catch(() => {
+        // Fallback persists in localStorage
+      })
     return newApp
   }
 
   const updatePreferences = (prefs: Partial<BuyerRenterPreferences>) => {
     setPreferences((prev) => ({ ...prev, ...prefs }))
+    void updatePreferencesRequest(prefs)
+      .then(({ preferences: updated }) => {
+        setIsBackendConnected(true)
+        setPreferences(updated)
+      })
+      .catch(() => {
+        // Fallback persists in localStorage
+      })
   }
 
   const login = useCallback(
@@ -533,12 +701,22 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
         role: userData.role || "Both",
       }
       setCurrentUser(user)
+      void userLoginRequest(userData)
+        .then(({ token, user: serverUser }) => {
+          setUserToken(token)
+          setCurrentUser(serverUser)
+          setIsBackendConnected(true)
+        })
+        .catch(() => {
+          // Fallback persists in localStorage
+        })
     },
     [],
   )
 
   const logout = useCallback(() => {
     setCurrentUser((prev) => (prev === null ? null : null))
+    clearUserToken()
   }, [])
 
   const resetToDefaults = () => {
@@ -550,6 +728,7 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
     setApplications(initialApplications)
     setPreferences(initialPreferences)
     setCurrentUser(null)
+    clearUserToken()
     try {
       localStorage.setItem(
         STORAGE_KEY_PROPERTIES,
@@ -577,6 +756,20 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
     } catch {
       // ignore
     }
+    void resetBackendRequest()
+      .then((data) => {
+        setIsBackendConnected(true)
+        setProperties(data.properties)
+        setAgents(data.agents)
+        setMessages(data.messages)
+        setSavedPropertyIds(data.savedPropertyIds)
+        setTours(data.tours)
+        setApplications(data.applications)
+        setPreferences(data.preferences)
+      })
+      .catch(() => {
+        // Fallback persists in localStorage
+      })
   }
 
   const unreadMessagesCount = messages.filter((m) => m.status === "new").length
@@ -584,6 +777,7 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
   return (
     <PropertyContext.Provider
       value={{
+        isBackendConnected,
         currentUser,
         isLoggedIn: currentUser !== null,
         login,

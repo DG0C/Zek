@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import {
   AgentSidebar,
   AgentOverview,
@@ -14,6 +14,13 @@ import { useProperties } from "../context/PropertyContext"
 import { useRouter } from "../context/RouterContext"
 import type { Agent } from "../types"
 import { ShieldIcon } from "../components/common/Icons"
+import {
+  BackendHttpError,
+  agentLoginRequest,
+  clearAgentToken,
+  getAgentToken,
+  setAgentToken,
+} from "../services/backendApi"
 
 const AGENT_SESSION_KEY = "zek_agent_session_v1"
 
@@ -41,7 +48,17 @@ export default function AgentPortalPage() {
   const [activeTab, setActiveTab] = useState("Overview")
   const [uploadModalOpen, setUploadModalOpen] = useState(false)
 
-  const handleLogin = (e?: React.FormEvent) => {
+  useEffect(() => {
+    if (currentAgent && !getAgentToken()) {
+      void agentLoginRequest(currentAgent.agentIdNumber, currentAgent.pin)
+        .then(({ token }) => setAgentToken(token))
+        .catch(() => {
+          // Offline / static fallback mode
+        })
+    }
+  }, [currentAgent])
+
+  const handleLogin = async (e?: React.FormEvent) => {
     if (e) e.preventDefault()
     setLoginError("")
 
@@ -51,6 +68,26 @@ export default function AgentPortalPage() {
     if (!cleanId || !cleanPin) {
       setLoginError("Please enter both Agent ID Number and Security PIN.")
       return
+    }
+
+    try {
+      const { token, agent } = await agentLoginRequest(cleanId, cleanPin)
+      setAgentToken(token)
+      setCurrentAgent(agent)
+      try {
+        localStorage.setItem(AGENT_SESSION_KEY, JSON.stringify(agent))
+      } catch {
+        // ignore
+      }
+      return
+    } catch (err) {
+      if (
+        err instanceof BackendHttpError &&
+        (err.status === 401 || err.status === 403)
+      ) {
+        setLoginError(err.message)
+        return
+      }
     }
 
     // Match by agentIdNumber (e.g. AKR-101 or 101 or numeric id)
@@ -92,11 +129,17 @@ export default function AgentPortalPage() {
     } catch {
       // ignore
     }
+    void agentLoginRequest(agent.agentIdNumber, agent.pin)
+      .then(({ token }) => setAgentToken(token))
+      .catch(() => {
+        // Offline / static fallback mode
+      })
   }
 
   const handleSignOut = () => {
     setCurrentAgent(null)
     setPinInput("")
+    clearAgentToken()
     try {
       localStorage.removeItem(AGENT_SESSION_KEY)
     } catch {

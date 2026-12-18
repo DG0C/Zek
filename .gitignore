@@ -1,5 +1,7 @@
 node_modules/
-dist/
+/dist/
+/Frontend/dist/
+backend/data/*.json
 build/
 .cache/
 .env*

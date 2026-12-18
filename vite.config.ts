@@ -8,7 +8,8 @@ import fs from "node:fs"
 
 import path from "node:path"
 
-import { fileURLToPath } from "node:url"
+import type { IncomingMessage, ServerResponse } from "node:http"
+import { fileURLToPath, pathToFileURL } from "node:url"
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url))
 
@@ -52,6 +53,8 @@ export default defineConfig(({ mode }) => {
       figmaReactRefreshBoundaryFallback(),
 
       figmaMakeKitPlugin({ storiesGlob: "/src/**/*.stories.{ts,tsx,js,jsx}" }),
+
+      zekBackendDevPlugin(path.resolve(rootDir, "./backend/dist/app.js")),
     ],
 
     resolve: {
@@ -68,7 +71,7 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
 
       watch: {
-        ignored: ["**/.figma/**"],
+        ignored: ["**/.figma/**", "**/backend/data/**"],
       },
     },
 
@@ -649,6 +652,42 @@ function figmaMakeKitPlugin(options: {
           res.setHeader("Content-Type", "text/html")
 
           res.end(await server.transformIndexHtml(url, HTML_BOOTSTRAP))
+        } catch (err) {
+          next(err as Error)
+        }
+      })
+    },
+  }
+}
+
+function zekBackendDevPlugin(backendDistAppPath: string): Plugin {
+  type ApiModule = {
+    handleApiRequest?: (
+      req: IncomingMessage,
+      res: ServerResponse,
+    ) => Promise<void>
+  }
+  let cachedModule: ApiModule | null = null
+
+  return {
+    name: "zek-backend-dev-api",
+    apply: "serve",
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        if (!req.url?.startsWith("/api/")) return next()
+        if (!fs.existsSync(backendDistAppPath)) return next()
+
+        try {
+          if (!cachedModule) {
+            cachedModule = ((await import(
+              pathToFileURL(backendDistAppPath).href
+            )) as ApiModule)
+          }
+          if (typeof cachedModule.handleApiRequest === "function") {
+            await cachedModule.handleApiRequest(req, res)
+            return
+          }
+          next()
         } catch (err) {
           next(err as Error)
         }

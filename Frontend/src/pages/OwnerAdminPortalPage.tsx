@@ -1,10 +1,17 @@
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import { useProperties } from "../context/PropertyContext"
 import { useRouter } from "../context/RouterContext"
 import { UploadHouseModal } from "../components/agent-portal"
 import Logo from "../components/common/Logo"
 import { PinIcon, ShieldIcon } from "../components/common/Icons"
 import type { Property, InquiryMessage } from "../types"
+import {
+  BackendHttpError,
+  adminLoginRequest,
+  clearAdminToken,
+  getAdminToken,
+  setAdminToken,
+} from "../services/backendApi"
 
 const ADMIN_SESSION_KEY = "zek_admin_session_v1"
 
@@ -67,11 +74,43 @@ export default function OwnerAdminPortalPage() {
     setTimeout(() => setToastMsg(null), 2800)
   }
 
-  const handleLogin = (e: FormEvent) => {
+  useEffect(() => {
+    if (adminSession && !getAdminToken()) {
+      void adminLoginRequest(adminSession.id, "2026")
+        .then(({ token }) => setAdminToken(token))
+        .catch(() => {
+          // Offline / static fallback mode
+        })
+    }
+  }, [adminSession])
+
+  const handleLogin = async (e: FormEvent) => {
     e.preventDefault()
     setLoginError("")
     const cleanId = adminIdInput.trim().toUpperCase()
     const cleanPass = passcodeInput.trim()
+
+    try {
+      const { token, admin } = await adminLoginRequest(cleanId, cleanPass)
+      setAdminToken(token)
+      setAdminSession(admin)
+      try {
+        localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(admin))
+      } catch {
+        // ignore
+      }
+      return
+    } catch (err) {
+      if (
+        err instanceof BackendHttpError &&
+        (err.status === 401 || err.status === 403)
+      ) {
+        setLoginError(
+          "Invalid Owner / Admin ID or Security Passcode. Use demo credentials below.",
+        )
+        return
+      }
+    }
 
     const validIds = ["ADMIN-001", "OWNER@ZEK.NG", "ADMIN@ZEK.NG"]
     if (!validIds.includes(cleanId) || cleanPass !== "2026") {
@@ -109,11 +148,17 @@ export default function OwnerAdminPortalPage() {
     } catch {
       // ignore
     }
+    void adminLoginRequest("ADMIN-001", "2026")
+      .then(({ token }) => setAdminToken(token))
+      .catch(() => {
+        // Offline / static fallback mode
+      })
   }
 
   const handleSignOut = () => {
     setAdminSession(null)
     setPasscodeInput("")
+    clearAdminToken()
     try {
       localStorage.removeItem(ADMIN_SESSION_KEY)
     } catch {

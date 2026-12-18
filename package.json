@@ -5,9 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "tsc -p backend/tsconfig.json && vite build",
     "preview": "vite preview",
-    "format": "oxfmt Frontend/src"
+    "format": "oxfmt Frontend/src backend/src",
+    "backend:build": "tsc -p backend/tsconfig.json",
+    "backend:start": "node backend/dist/server.js",
+    "backend:dev": "tsc -p backend/tsconfig.json && node --watch backend/dist/server.js"
   },
   "dependencies": {
     "react": "^19.0.0",
