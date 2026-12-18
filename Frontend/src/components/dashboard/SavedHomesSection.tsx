@@ -187,7 +187,7 @@ export default function SavedHomesSection({
                   </div>
                 ) : (
                   <div className="saved-agent-micro">
-                    <img src="/zek-logo.png" alt="ZEK Desk" />
+                    <img src="/zek-brand-logo.png" alt="ZEK Desk" />
                     <div>
                       <small>Agent Assignment</small>
                       <span>Pending Admin Assignment</span>

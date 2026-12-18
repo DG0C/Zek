@@ -83,7 +83,7 @@ export default function PropertyInquiryWidget({
       date: inspectionDate || "Upcoming Weekday",
       time: inspectionTime,
       agentName: property.agent?.name || "Pending Admin Assignment",
-      agentAvatar: property.agent?.avatar || "/zek-logo.png",
+      agentAvatar: property.agent?.avatar || "/zek-brand-logo.png",
       meetingPoint:
         tourType === "Live Video Tour"
           ? "ZEK Web App Live Video Session"
@@ -155,7 +155,11 @@ export default function PropertyInquiryWidget({
           </div>
         ) : (
           <div className="sidebar-agent-card">
-            <img alt="ZEK Desk" className="agent-avatar" src="/zek-logo.png" />
+            <img
+              alt="ZEK Desk"
+              className="agent-avatar"
+              src="/zek-brand-logo.png"
+            />
             <div className="agent-text-wrap">
               <span className="agent-badge">Awaiting Admin Assignment</span>
               <h4>ZEK Property Desk</h4>

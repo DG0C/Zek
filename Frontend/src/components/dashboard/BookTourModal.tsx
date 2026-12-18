@@ -69,7 +69,7 @@ export default function BookTourModal({
       }),
       time: tourTime,
       agentName: targetProperty.agent?.name || "Pending Admin Assignment",
-      agentAvatar: targetProperty.agent?.avatar || "/zek-logo.png",
+      agentAvatar: targetProperty.agent?.avatar || "/zek-brand-logo.png",
       meetingPoint:
         tourType === "Physical Walkthrough"
           ? `${targetProperty.location} (Front Security Gate)`
@@ -249,7 +249,7 @@ export default function BookTourModal({
               ) : (
                 <div className="modal-assigned-agent">
                   <img
-                    src="/zek-logo.png"
+                    src="/zek-brand-logo.png"
                     alt="ZEK Desk"
                     className="modal-agent-avatar"
                   />

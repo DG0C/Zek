@@ -78,7 +78,7 @@ export default function SubmitApplicationModal({
         year: "numeric",
       }),
       agentName: targetProperty.agent?.name || "Pending Admin Assignment",
-      agentAvatar: targetProperty.agent?.avatar || "/zek-logo.png",
+      agentAvatar: targetProperty.agent?.avatar || "/zek-brand-logo.png",
       monthlyIncome: monthlyIncome.trim() || undefined,
       moveInDate: moveInDate || undefined,
       documentsSubmitted: [

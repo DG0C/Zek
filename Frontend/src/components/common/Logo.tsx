@@ -21,7 +21,7 @@ export default function Logo({ href = "/", className = "logo" }: LogoProps) {
       }}
     >
       <img
-        src="/zek-logo.png"
+        src="/zek-brand-logo.png"
         alt=""
         aria-hidden="true"
         className="logo-mark-img"

@@ -363,7 +363,7 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
                 : "Pending Admin Assignment",
               agentAvatar: assignedAgent
                 ? assignedAgent.avatar
-                : "/zek-logo.png",
+                : "/zek-brand-logo.png",
             }
           : t,
       ),
@@ -379,7 +379,7 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
                 : "Pending Admin Assignment",
               agentAvatar: assignedAgent
                 ? assignedAgent.avatar
-                : "/zek-logo.png",
+                : "/zek-brand-logo.png",
             }
           : a,
       ),

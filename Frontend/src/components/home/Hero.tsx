@@ -97,6 +97,20 @@ export default function Hero() {
         aria-label="Live Property Map of Akure, Ondo State"
         onClick={() => setSelectedProperty(null)}
       >
+        <div className="map-media" aria-hidden="true">
+          <img
+            src="/akure-live-map.gif"
+            alt=""
+            className="map-media-video"
+            decoding="async"
+            fetchPriority="high"
+            onError={(e) => {
+              e.currentTarget.style.display = "none"
+            }}
+          />
+          <div className="map-media-overlay" />
+        </div>
+
         {mapProperties.map((prop, index) => (
           <MapMarker
             index={index}
