@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import {
   AgentSidebar,
   AgentOverview,
@@ -13,7 +13,6 @@ import HoldingsCard from "../components/dashboard/HoldingsCard"
 import { useProperties } from "../context/PropertyContext"
 import { useRouter } from "../context/RouterContext"
 import type { Agent } from "../types"
-import { ShieldIcon } from "../components/common/Icons"
 import {
   BackendHttpError,
   agentLoginRequest,
@@ -26,12 +25,13 @@ const AGENT_SESSION_KEY = "zek_agent_session_v1"
 
 export default function AgentPortalPage() {
   const { navigate } = useRouter()
-  const { unreadMessagesCount, agents } = useProperties()
+  const { unreadMessagesCount } = useProperties()
 
   // Authenticated Agent state
   const [currentAgent, setCurrentAgent] = useState<Agent | null>(() => {
     if (typeof window === "undefined") return null
     try {
+      if (!getAgentToken()) return null
       const stored = localStorage.getItem(AGENT_SESSION_KEY)
       if (stored) return JSON.parse(stored)
     } catch {
@@ -45,18 +45,9 @@ export default function AgentPortalPage() {
   const [pinInput, setPinInput] = useState("")
   const [showPin, setShowPin] = useState(false)
   const [loginError, setLoginError] = useState("")
+  const [isLoggingIn, setIsLoggingIn] = useState(false)
   const [activeTab, setActiveTab] = useState("Overview")
   const [uploadModalOpen, setUploadModalOpen] = useState(false)
-
-  useEffect(() => {
-    if (currentAgent && !getAgentToken()) {
-      void agentLoginRequest(currentAgent.agentIdNumber, currentAgent.pin)
-        .then(({ token }) => setAgentToken(token))
-        .catch(() => {
-          // Offline / static fallback mode
-        })
-    }
-  }, [currentAgent])
 
   const handleLogin = async (e?: React.FormEvent) => {
     if (e) e.preventDefault()
@@ -70,6 +61,7 @@ export default function AgentPortalPage() {
       return
     }
 
+    setIsLoggingIn(true)
     try {
       const { token, agent } = await agentLoginRequest(cleanId, cleanPin)
       setAgentToken(token)
@@ -79,61 +71,20 @@ export default function AgentPortalPage() {
       } catch {
         // ignore
       }
-      return
     } catch (err) {
       if (
         err instanceof BackendHttpError &&
-        (err.status === 401 || err.status === 403)
+        (err.status === 401 || err.status === 403 || err.status === 400)
       ) {
         setLoginError(err.message)
-        return
+      } else {
+        setLoginError(
+          "Authentication service is unavailable right now. Please try again shortly.",
+        )
       }
+    } finally {
+      setIsLoggingIn(false)
     }
-
-    // Match by agentIdNumber (e.g. AKR-101 or 101 or numeric id)
-    const foundAgent = agents.find(
-      (a) =>
-        a.agentIdNumber.toUpperCase() === cleanId ||
-        cleanId === a.id.toString() ||
-        cleanId === `AKR-${a.id}`,
-    )
-
-    if (!foundAgent) {
-      setLoginError(
-        `Agent ID "${cleanId}" was not found. Please verify your credentials or select a demo agent below.`,
-      )
-      return
-    }
-
-    if (foundAgent.pin !== cleanPin) {
-      setLoginError("Incorrect Security PIN. Please try again.")
-      return
-    }
-
-    // Login successful
-    setCurrentAgent(foundAgent)
-    try {
-      localStorage.setItem(AGENT_SESSION_KEY, JSON.stringify(foundAgent))
-    } catch {
-      // ignore
-    }
-  }
-
-  const handleQuickLogin = (agent: Agent) => {
-    setAgentIdInput(agent.agentIdNumber)
-    setPinInput(agent.pin)
-    setLoginError("")
-    setCurrentAgent(agent)
-    try {
-      localStorage.setItem(AGENT_SESSION_KEY, JSON.stringify(agent))
-    } catch {
-      // ignore
-    }
-    void agentLoginRequest(agent.agentIdNumber, agent.pin)
-      .then(({ token }) => setAgentToken(token))
-      .catch(() => {
-        // Offline / static fallback mode
-      })
   }
 
   const handleSignOut = () => {
@@ -193,7 +144,7 @@ export default function AgentPortalPage() {
                 <input
                   id="agent-id"
                   type="text"
-                  placeholder="e.g. ZHK-001"
+                  placeholder="e.g. AKR-101"
                   required
                   autoCapitalize="characters"
                   value={agentIdInput}
@@ -201,7 +152,7 @@ export default function AgentPortalPage() {
                 />
               </div>
               <small className="field-hint">
-                Your 6-character assigned Agent ID (e.g. AKR-101)
+                Your assigned ZEK Agent ID issued by the Owner / Admin
               </small>
             </div>
 
@@ -212,7 +163,7 @@ export default function AgentPortalPage() {
                 <input
                   id="agent-pin"
                   type={showPin ? "text" : "password"}
-                  placeholder="4-digit PIN (e.g. 0000)"
+                  placeholder="Enter your security PIN"
                   required
                   maxLength={8}
                   value={pinInput}
@@ -228,12 +179,20 @@ export default function AgentPortalPage() {
                 </button>
               </div>
               <small className="field-hint">
-                Standard 4-digit authorization PIN
+                Private authorization PIN provided on registration
               </small>
             </div>
 
-            <button type="submit" className="agent-submit-btn">
-              <span>Sign In to Agent Portal</span>
+            <button
+              type="submit"
+              className="agent-submit-btn"
+              disabled={isLoggingIn}
+            >
+              <span>
+                {isLoggingIn
+                  ? "Verifying Credentials..."
+                  : "Sign In to Agent Portal"}
+              </span>
               <svg
                 fill="none"
                 height="16"
@@ -248,37 +207,6 @@ export default function AgentPortalPage() {
               </svg>
             </button>
           </form>
-
-          {/* Quick Demo Credentials Panel for convenience */}
-          <div className="demo-credentials-box">
-            <div className="demo-header">
-              <ShieldIcon />
-              <div>
-                <strong>Active Registered Akure Agents</strong>
-                <p>Click any agent below to automatically test login:</p>
-              </div>
-            </div>
-
-            <div className="demo-agent-pills">
-              {agents.slice(0, 3).map((agent) => (
-                <button
-                  key={agent.id}
-                  type="button"
-                  className="demo-agent-btn"
-                  onClick={() => handleQuickLogin(agent)}
-                >
-                  <img src={agent.avatar} alt={agent.name} />
-                  <div>
-                    <strong>{agent.name}</strong>
-                    <span>
-                      ID: <b>{agent.agentIdNumber}</b> &bull; PIN:{" "}
-                      <b>{agent.pin}</b>
-                    </span>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
 
           <div className="agent-login-footer">
             <button

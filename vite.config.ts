@@ -1,4 +1,9 @@
-import { defineConfig, type HtmlTagDescriptor, type Plugin } from "vite"
+import {
+  defineConfig,
+  loadEnv,
+  type HtmlTagDescriptor,
+  type Plugin,
+} from "vite"
 
 import react from "@vitejs/plugin-react"
 
@@ -54,7 +59,10 @@ export default defineConfig(({ mode }) => {
 
       figmaMakeKitPlugin({ storiesGlob: "/src/**/*.stories.{ts,tsx,js,jsx}" }),
 
-      zekBackendDevPlugin(path.resolve(rootDir, "./backend/dist/app.js")),
+      zekBackendDevPlugin(
+        path.resolve(rootDir, "./backend/dist/app.js"),
+        rootDir,
+      ),
     ],
 
     resolve: {
@@ -660,7 +668,10 @@ function figmaMakeKitPlugin(options: {
   }
 }
 
-function zekBackendDevPlugin(backendDistAppPath: string): Plugin {
+function zekBackendDevPlugin(
+  backendDistAppPath: string,
+  envDir: string,
+): Plugin {
   type ApiModule = {
     handleApiRequest?: (
       req: IncomingMessage,
@@ -673,6 +684,13 @@ function zekBackendDevPlugin(backendDistAppPath: string): Plugin {
     name: "zek-backend-dev-api",
     apply: "serve",
     configureServer(server) {
+      const envVars = loadEnv(server.config.mode || "development", envDir, "")
+      for (const [key, value] of Object.entries(envVars)) {
+        if (process.env[key] === undefined) {
+          process.env[key] = value
+        }
+      }
+
       server.middlewares.use(async (req, res, next) => {
         if (!req.url?.startsWith("/api/")) return next()
         if (!fs.existsSync(backendDistAppPath)) return next()

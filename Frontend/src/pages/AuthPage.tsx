@@ -6,6 +6,12 @@ import AuthForm from "../components/auth/AuthForm"
 import AuthSuccess from "../components/auth/AuthSuccess"
 import { useRouter } from "../context/RouterContext"
 import { useProperties } from "../context/PropertyContext"
+import {
+  BackendHttpError,
+  setUserToken,
+  userLoginRequest,
+  userRegisterRequest,
+} from "../services/backendApi"
 
 export default function AuthPage() {
   const { navigate, search } = useRouter()
@@ -14,37 +20,74 @@ export default function AuthPage() {
     new URLSearchParams(search).get("mode") === "signin" ? "signin" : "signup",
   )
   const [submitted, setSubmitted] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [error, setError] = useState("")
+  const [notice, setNotice] = useState("")
 
   useEffect(() => {
     const nextMode =
       new URLSearchParams(search).get("mode") === "signin" ? "signin" : "signup"
     setMode(nextMode)
     setSubmitted(false)
+    setError("")
+    setNotice("")
   }, [search])
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const form = event.currentTarget
-    const formData = new FormData(form)
-    const name = formData.get("name") as string || "Alex Morgan"
-    const email = formData.get("email") as string || "alex@example.com"
+    setError("")
+    setNotice("")
 
-    login({
-      name,
-      email,
-      role: "Both",
-    })
+    const formData = new FormData(event.currentTarget)
+    const name = String(formData.get("name") || "").trim()
+    const email = String(formData.get("email") || "").trim()
+    const password = String(formData.get("password") || "")
 
-    navigate("/dashboard")
+    if (!email || password.length < 8) {
+      setError(
+        "Please enter a valid email address and a password of at least 8 characters.",
+      )
+      return
+    }
+
+    if (mode === "signup" && !name) {
+      setError("Please enter your full name to create an account.")
+      return
+    }
+
+    setIsSubmitting(true)
+    try {
+      const response =
+        mode === "signup"
+          ? await userRegisterRequest({
+              name,
+              email,
+              password,
+              role: "Both",
+            })
+          : await userLoginRequest({ email, password })
+
+      setUserToken(response.token)
+      login(response.user)
+      navigate("/dashboard")
+    } catch (err) {
+      if (err instanceof BackendHttpError) {
+        setError(err.message)
+      } else {
+        setError(
+          "Authentication service is temporarily unreachable. Please check your connection and try again.",
+        )
+      }
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
-  const handleGoogleAuth = () => {
-    login({
-      name: "Alex Morgan",
-      email: "alex.morgan@gmail.com",
-      role: "Both",
-    })
-    navigate("/dashboard")
+  const switchMode = (nextMode: "signin" | "signup") => {
+    setMode(nextMode)
+    setSubmitted(false)
+    setError("")
+    setNotice("")
   }
 
   return (
@@ -76,10 +119,7 @@ export default function AuthPage() {
             <button
               aria-selected={mode === "signin"}
               className={mode === "signin" ? "active" : ""}
-              onClick={() => {
-                setMode("signin")
-                setSubmitted(false)
-              }}
+              onClick={() => switchMode("signin")}
               role="tab"
               type="button"
             >
@@ -88,10 +128,7 @@ export default function AuthPage() {
             <button
               aria-selected={mode === "signup"}
               className={mode === "signup" ? "active" : ""}
-              onClick={() => {
-                setMode("signup")
-                setSubmitted(false)
-              }}
+              onClick={() => switchMode("signup")}
               role="tab"
               type="button"
             >
@@ -103,19 +140,34 @@ export default function AuthPage() {
             <AuthSuccess mode={mode} />
           ) : (
             <AuthForm
+              error={error}
+              isSubmitting={isSubmitting}
               mode={mode}
+              notice={notice}
+              onForgotPassword={() => {
+                setError("")
+                setNotice(
+                  "For password assistance, contact ZEK Corporate Support at support@zek.ng or via the Contact page.",
+                )
+              }}
+              onOpenLegal={(doc) => {
+                setError("")
+                setNotice(
+                  doc === "terms"
+                    ? "ZEK Terms of Service: All property inquiries and agent communications remain strictly inside the ZEK Web App with zero extra agent fees."
+                    : "ZEK Privacy Policy: Your account details and saved homes are used only to coordinate verified inspections and applications.",
+                )
+              }}
               onSubmit={handleSubmit}
-              onGoogleAuth={handleGoogleAuth}
             />
           )}
 
           <p className="auth-switch">
             {mode === "signup" ? "Already have an account?" : "New to ZEK?"}
             <button
-              onClick={() => {
-                setMode(mode === "signup" ? "signin" : "signup")
-                setSubmitted(false)
-              }}
+              onClick={() =>
+                switchMode(mode === "signup" ? "signin" : "signup")
+              }
               type="button"
             >
               {mode === "signup" ? "Sign in" : "Create an account"}

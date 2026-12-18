@@ -206,15 +206,35 @@ export function agentLoginRequest(
   })
 }
 
-export function userLoginRequest(userData: {
-  name?: string
+export interface UserRegisterPayload {
+  name: string
   email: string
+  password: string
   role?: "Buyer" | "Renter" | "Both"
-}): Promise<UserLoginResponse> {
-  return apiRequest<UserLoginResponse>("/auth/user-login", {
+}
+
+export interface UserLoginPayload {
+  email: string
+  password: string
+}
+
+export function userRegisterRequest(
+  userData: UserRegisterPayload,
+): Promise<UserLoginResponse> {
+  return apiRequest<UserLoginResponse>("/auth/user-register", {
     method: "POST",
     tokenScope: "none",
     body: JSON.stringify(userData),
+  })
+}
+
+export function userLoginRequest(
+  credentials: UserLoginPayload,
+): Promise<UserLoginResponse> {
+  return apiRequest<UserLoginResponse>("/auth/user-login", {
+    method: "POST",
+    tokenScope: "none",
+    body: JSON.stringify(credentials),
   })
 }
 
@@ -358,6 +378,6 @@ export function updatePreferencesRequest(
 export function resetBackendRequest(): Promise<BootstrapResponse> {
   return apiRequest<BootstrapResponse>("/reset", {
     method: "POST",
-    tokenScope: "none",
+    tokenScope: "admin",
   })
 }

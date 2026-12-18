@@ -20,7 +20,7 @@ export default function Footer({
 
       <div className="footer-center">
         <span className="footer-copyright">
-          &copy; 2025 ZEK &bull; Housing for everyone
+          &copy; {new Date().getFullYear()} ZEK &bull; Housing for everyone
         </span>
       </div>
 

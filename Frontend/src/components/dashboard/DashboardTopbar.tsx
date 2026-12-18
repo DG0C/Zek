@@ -11,7 +11,7 @@ interface DashboardTopbarProps {
 }
 
 export default function DashboardTopbar({
-  userName = "Alex Morgan",
+  userName = "ZEK Member",
   role = "Verified Home Buyer & Renter",
   date,
   unreadCount = 0,

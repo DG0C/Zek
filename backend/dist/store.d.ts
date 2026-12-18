@@ -1,4 +1,17 @@
-import type { AdminAccount, Agent, AuthRole, BootstrapPayload, BuyerRenterPreferences, InquiryMessage, InquirySender, NewAgentPayload, OfficeContact, Property, RentalApplication, TourBooking, UserAccount } from "./types.js";
+import type { AdminAccount, AuthRole, BootstrapPayload, BuyerRenterPreferences, InquiryMessage, InquirySender, NewAgentPayload, OfficeContact, Property, PublicAgent, RentalApplication, TourBooking, UserAccount } from "./types.js";
+interface AgentAuthResult {
+    agent?: PublicAgent;
+    error?: string;
+}
+interface AdminAuthResult {
+    admin?: AdminAccount;
+    error?: string;
+}
+interface UserAuthResult {
+    user?: UserAccount;
+    error?: string;
+    status?: number;
+}
 interface StorageInfo {
     storageMode: string;
     storagePath: string;
@@ -23,21 +36,20 @@ export declare class BackendStore {
     updateProperty(id: number, data: Partial<Property>, callerRole: AuthRole): Property | null;
     deleteProperty(id: number): boolean;
     assignAgentToProperty(propertyId: number, agentId: number | null): Property | null;
-    getAgents(): Agent[];
-    authenticateAgent(agentIdInput: string, pin: string): {
-        agent?: Agent;
-        error?: string;
-    };
-    registerAgent(agentData: NewAgentPayload): Agent;
-    authenticateAdmin(adminIdInput: string, passcodeInput: string): {
-        admin?: AdminAccount;
-        error?: string;
-    };
-    upsertUser(userData: {
-        name?: string;
+    getAgents(): PublicAgent[];
+    authenticateAgent(agentIdInput: string, pin: string): AgentAuthResult;
+    registerAgent(agentData: NewAgentPayload): PublicAgent;
+    authenticateAdmin(adminIdInput: string, passcodeInput: string): AdminAuthResult;
+    registerUser(userData: {
+        name: string;
         email: string;
+        password: string;
         role?: "Buyer" | "Renter" | "Both";
-    }): UserAccount;
+    }): UserAuthResult;
+    authenticateUser(credentials: {
+        email: string;
+        password: string;
+    }): UserAuthResult;
     getInquiries(): InquiryMessage[];
     createInquiry(msgData: Omit<InquiryMessage, "id" | "createdAt" | "status" | "replies"> & {
         status?: InquiryMessage["status"];

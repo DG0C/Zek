@@ -9,8 +9,8 @@
     "preview": "vite preview",
     "format": "oxfmt Frontend/src backend/src",
     "backend:build": "tsc -p backend/tsconfig.json",
-    "backend:start": "node backend/dist/server.js",
-    "backend:dev": "tsc -p backend/tsconfig.json && node --watch backend/dist/server.js"
+    "backend:start": "node --env-file-if-exists=.env backend/dist/server.js",
+    "backend:dev": "tsc -p backend/tsconfig.json && node --env-file-if-exists=.env --watch backend/dist/server.js"
   },
   "dependencies": {
     "react": "^19.0.0",

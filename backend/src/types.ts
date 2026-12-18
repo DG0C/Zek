@@ -155,6 +155,11 @@ export interface UserAccount {
   avatar?: string
 }
 
+export interface StoredUserAccount extends UserAccount {
+  passwordHash?: string
+  createdAt?: string
+}
+
 export interface AdminAccount {
   id: string
   name: string
@@ -180,13 +185,13 @@ export interface DatabaseSchema {
   applications: RentalApplication[]
   preferences: BuyerRenterPreferences
   savedPropertyIds: number[]
-  users: UserAccount[]
+  users: StoredUserAccount[]
   officeContact: OfficeContact
 }
 
 export interface BootstrapPayload {
   properties: Property[]
-  agents: Agent[]
+  agents: PublicAgent[]
   messages: InquiryMessage[]
   tours: TourBooking[]
   applications: RentalApplication[]

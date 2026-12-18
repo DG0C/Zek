@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react"
+import { useState, type FormEvent } from "react"
 import { useProperties } from "../context/PropertyContext"
 import { useRouter } from "../context/RouterContext"
 import { UploadHouseModal } from "../components/agent-portal"
@@ -36,6 +36,7 @@ export default function OwnerAdminPortalPage() {
   const [adminSession, setAdminSession] = useState<AdminSession | null>(() => {
     if (typeof window === "undefined") return null
     try {
+      if (!getAdminToken()) return null
       const stored = localStorage.getItem(ADMIN_SESSION_KEY)
       if (stored) return JSON.parse(stored)
     } catch {
@@ -48,6 +49,7 @@ export default function OwnerAdminPortalPage() {
   const [adminIdInput, setAdminIdInput] = useState("")
   const [passcodeInput, setPasscodeInput] = useState("")
   const [loginError, setLoginError] = useState("")
+  const [isLoggingIn, setIsLoggingIn] = useState(false)
 
   // Workspace state
   const [activeTab, setActiveTab] =
@@ -71,18 +73,8 @@ export default function OwnerAdminPortalPage() {
 
   const showToast = (msg: string) => {
     setToastMsg(msg)
-    setTimeout(() => setToastMsg(null), 2800)
+    setTimeout(() => setToastMsg(null), 3600)
   }
-
-  useEffect(() => {
-    if (adminSession && !getAdminToken()) {
-      void adminLoginRequest(adminSession.id, "2026")
-        .then(({ token }) => setAdminToken(token))
-        .catch(() => {
-          // Offline / static fallback mode
-        })
-    }
-  }, [adminSession])
 
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault()
@@ -90,6 +82,12 @@ export default function OwnerAdminPortalPage() {
     const cleanId = adminIdInput.trim().toUpperCase()
     const cleanPass = passcodeInput.trim()
 
+    if (!cleanId || !cleanPass) {
+      setLoginError("Please enter both your Owner / Admin ID and passcode.")
+      return
+    }
+
+    setIsLoggingIn(true)
     try {
       const { token, admin } = await adminLoginRequest(cleanId, cleanPass)
       setAdminToken(token)
@@ -99,60 +97,20 @@ export default function OwnerAdminPortalPage() {
       } catch {
         // ignore
       }
-      return
     } catch (err) {
       if (
         err instanceof BackendHttpError &&
-        (err.status === 401 || err.status === 403)
+        (err.status === 401 || err.status === 403 || err.status === 400)
       ) {
+        setLoginError("Invalid Owner / Admin ID or Security Passcode.")
+      } else {
         setLoginError(
-          "Invalid Owner / Admin ID or Security Passcode. Use demo credentials below.",
+          "Authentication service is unavailable right now. Please try again shortly.",
         )
-        return
       }
+    } finally {
+      setIsLoggingIn(false)
     }
-
-    const validIds = ["ADMIN-001", "OWNER@ZEK.NG", "ADMIN@ZEK.NG"]
-    if (!validIds.includes(cleanId) || cleanPass !== "2026") {
-      setLoginError(
-        "Invalid Owner / Admin ID or Security Passcode. Use demo credentials below.",
-      )
-      return
-    }
-
-    const session: AdminSession = {
-      id: "ADMIN-001",
-      name: "ZEK Web App Owner",
-      role: "Super Admin & Operations Owner",
-    }
-    setAdminSession(session)
-    try {
-      localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session))
-    } catch {
-      // ignore
-    }
-  }
-
-  const handleDemoLogin = () => {
-    const session: AdminSession = {
-      id: "ADMIN-001",
-      name: "ZEK Web App Owner",
-      role: "Super Admin & Operations Owner",
-    }
-    setAdminIdInput("ADMIN-001")
-    setPasscodeInput("2026")
-    setLoginError("")
-    setAdminSession(session)
-    try {
-      localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session))
-    } catch {
-      // ignore
-    }
-    void adminLoginRequest("ADMIN-001", "2026")
-      .then(({ token }) => setAdminToken(token))
-      .catch(() => {
-        // Offline / static fallback mode
-      })
   }
 
   const handleSignOut = () => {
@@ -180,6 +138,7 @@ export default function OwnerAdminPortalPage() {
   const handleRegisterAgent = (e: FormEvent) => {
     e.preventDefault()
     if (!newAgentName.trim()) return
+    const assignedPin = newAgentPin.trim() || "1234"
     const created = registerAgent({
       name: newAgentName,
       role: newAgentRole || "Verified Akure Property Agent",
@@ -188,7 +147,7 @@ export default function OwnerAdminPortalPage() {
         .split(",")
         .map((z) => z.trim())
         .filter(Boolean),
-      pin: newAgentPin || "1234",
+      pin: assignedPin,
     })
     setNewAgentName("")
     setNewAgentRole("")
@@ -197,7 +156,7 @@ export default function OwnerAdminPortalPage() {
     setNewAgentPin("1234")
     setShowNewAgentForm(false)
     showToast(
-      `Registered ${created.name} (${created.agentIdNumber}) for in-app assignment`,
+      `Registered ${created.name} (ID: ${created.agentIdNumber}, PIN: ${assignedPin})`,
     )
   }
 
@@ -243,31 +202,23 @@ export default function OwnerAdminPortalPage() {
               <input
                 id="admin-passcode"
                 type="password"
-                placeholder="Enter passcode (2026)"
+                placeholder="Enter admin passcode"
                 required
                 value={passcodeInput}
                 onChange={(e) => setPasscodeInput(e.target.value)}
               />
             </div>
 
-            <button type="submit" className="admin-submit-btn">
-              Sign In to Owner / Admin Console &rarr;
+            <button
+              type="submit"
+              className="admin-submit-btn"
+              disabled={isLoggingIn}
+            >
+              {isLoggingIn
+                ? "Verifying Credentials..."
+                : "Sign In to Owner / Admin Console →"}
             </button>
           </form>
-
-          <div className="admin-demo-box">
-            <p>
-              Demo Credentials: <strong>ADMIN-001</strong> &bull; Passcode:{" "}
-              <strong>2026</strong>
-            </p>
-            <button
-              type="button"
-              className="admin-demo-btn"
-              onClick={handleDemoLogin}
-            >
-              Quick Demo Sign In &mdash; Web App Owner / Admin
-            </button>
-          </div>
 
           <div className="admin-login-footer">
             <button
@@ -608,7 +559,7 @@ export default function OwnerAdminPortalPage() {
                       <img src={ag.avatar} alt={ag.name} />
                       <div>
                         <span className="admin-agent-id">
-                          ID: {ag.agentIdNumber} &bull; PIN: {ag.pin}
+                          ID: {ag.agentIdNumber} &bull; PIN: Protected
                         </span>
                         <h3>{ag.name}</h3>
                         <p>{ag.role}</p>

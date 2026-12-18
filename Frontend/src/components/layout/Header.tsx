@@ -8,7 +8,7 @@ import { useProperties } from "../../context/PropertyContext"
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const { navigate } = useRouter()
+  const { path, navigate } = useRouter()
   const { currentUser, logout } = useProperties()
 
   const handleSignOut = () => {
@@ -22,13 +22,13 @@ export default function Header() {
         .map((n) => n[0])
         .join("")
         .slice(0, 2)
-    : "AM"
+    : "ZK"
 
   return (
     <header className={menuOpen ? "site-header menu-open" : "site-header"}>
       <Logo />
       <nav aria-label="Main navigation">
-        <NavLink className="active" href="#home">
+        <NavLink className={path === "/" ? "active" : ""} href="/">
           Home
         </NavLink>
         <NavLink href="/properties">Properties</NavLink>
@@ -83,7 +83,7 @@ export default function Header() {
       </button>
       <div className="mobile-menu">
         <nav aria-label="Mobile navigation">
-          <NavLink href="#home" onClick={() => setMenuOpen(false)}>
+          <NavLink href="/" onClick={() => setMenuOpen(false)}>
             <span>01</span> Home
           </NavLink>
           <NavLink href="/properties" onClick={() => setMenuOpen(false)}>
@@ -123,7 +123,10 @@ export default function Header() {
             </>
           ) : (
             <>
-              <NavLink href="/auth" onClick={() => setMenuOpen(false)}>
+              <NavLink
+                href="/auth?mode=signin"
+                onClick={() => setMenuOpen(false)}
+              >
                 Login
               </NavLink>
               <NavLink

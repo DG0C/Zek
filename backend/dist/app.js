@@ -68,23 +68,41 @@ router.post("/api/v1/auth/agent-login", async ({ res, readJson }) => {
     });
     sendJson(res, 200, { token, agent: result.agent });
 });
-router.post("/api/v1/auth/user-login", async ({ res, readJson }) => {
+router.post("/api/v1/auth/user-register", async ({ res, readJson }) => {
     const body = await readJson();
-    if (!body.email || !body.email.trim()) {
-        sendError(res, 400, "Email address is required.");
-        return;
-    }
-    const user = backendStore.upsertUser({
-        name: body.name,
-        email: body.email,
+    const result = backendStore.registerUser({
+        name: body.name || "",
+        email: body.email || "",
+        password: body.password || "",
         role: body.role,
     });
+    if (!result.user) {
+        sendError(res, result.status || 400, result.error || "Unable to create user account.");
+        return;
+    }
     const token = signToken({
-        sub: user.email,
+        sub: result.user.email,
         role: "user",
-        name: user.name,
+        name: result.user.name,
     });
-    sendJson(res, 200, { token, user });
+    sendJson(res, 201, { token, user: result.user });
+});
+router.post("/api/v1/auth/user-login", async ({ res, readJson }) => {
+    const body = await readJson();
+    const result = backendStore.authenticateUser({
+        email: body.email || "",
+        password: body.password || "",
+    });
+    if (!result.user) {
+        sendError(res, result.status || 401, result.error || "Invalid email or password.");
+        return;
+    }
+    const token = signToken({
+        sub: result.user.email,
+        role: "user",
+        name: result.user.name,
+    });
+    sendJson(res, 200, { token, user: result.user });
 });
 // Properties endpoints
 router.get("/api/v1/properties", ({ res, query }) => {
@@ -231,13 +249,18 @@ router.patch("/api/v1/inquiries/:id/status", async ({ auth, params, res, readJso
     }
     sendJson(res, 200, { inquiry: updated });
 });
-router.post("/api/v1/inquiries/:id/replies", async ({ params, res, readJson }) => {
+router.post("/api/v1/inquiries/:id/replies", async ({ auth, params, res, readJson }) => {
     const body = await readJson();
     if (!body.text || !body.text.trim()) {
         sendError(res, 400, "Reply text is required.");
         return;
     }
-    const sender = body.sender === "client" ? "client" : "agent";
+    let sender = "client";
+    if (body.sender === "agent") {
+        if (!requireStaff(auth, res))
+            return;
+        sender = "agent";
+    }
     const updated = backendStore.replyToInquiry(params.id, body.text, sender);
     if (!updated) {
         sendError(res, 404, "Inquiry thread not found.");
@@ -309,7 +332,9 @@ router.post("/api/v1/saved-properties/toggle", async ({ res, readJson }) => {
     const savedPropertyIds = backendStore.toggleSavedProperty(propertyId);
     sendJson(res, 200, { savedPropertyIds });
 });
-router.post("/api/v1/reset", ({ res }) => {
+router.post("/api/v1/reset", ({ auth, res }) => {
+    if (!requireAdmin(auth, res))
+        return;
     const bootstrap = backendStore.resetToDefaults();
     sendJson(res, 200, bootstrap);
 });

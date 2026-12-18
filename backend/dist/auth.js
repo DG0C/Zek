@@ -1,5 +1,7 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
-const TOKEN_SECRET = process.env.ZEK_JWT_SECRET || "zek-akure-hmac-secret-2026";
+import { createHmac, randomBytes, scryptSync, timingSafeEqual, } from "node:crypto";
+function getTokenSecret() {
+    return process.env.ZEK_JWT_SECRET || "zek-akure-hmac-secret-2026";
+}
 const TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60;
 function toBase64Url(input) {
     return Buffer.from(input)
@@ -23,7 +25,7 @@ export function signToken(payload) {
     const headerEncoded = toBase64Url(JSON.stringify({ alg: "HS256", typ: "JWT" }));
     const payloadEncoded = toBase64Url(JSON.stringify(fullPayload));
     const signingInput = `${headerEncoded}.${payloadEncoded}`;
-    const signature = createHmac("sha256", TOKEN_SECRET)
+    const signature = createHmac("sha256", getTokenSecret())
         .update(signingInput)
         .digest();
     return `${signingInput}.${toBase64Url(signature)}`;
@@ -35,7 +37,7 @@ export function verifyToken(token) {
             return null;
         const [headerEncoded, payloadEncoded, signatureEncoded] = parts;
         const signingInput = `${headerEncoded}.${payloadEncoded}`;
-        const expectedSig = createHmac("sha256", TOKEN_SECRET)
+        const expectedSig = createHmac("sha256", getTokenSecret())
             .update(signingInput)
             .digest();
         const receivedSig = fromBase64Url(signatureEncoded);
@@ -52,6 +54,27 @@ export function verifyToken(token) {
     }
     catch {
         return null;
+    }
+}
+export function hashSecret(plain) {
+    const salt = randomBytes(16).toString("hex");
+    const derived = scryptSync(plain, salt, 64).toString("hex");
+    return `${salt}:${derived}`;
+}
+export function verifySecret(plain, stored) {
+    try {
+        const parts = stored.split(":");
+        if (parts.length !== 2)
+            return false;
+        const [salt, expectedHex] = parts;
+        const expected = Buffer.from(expectedHex, "hex");
+        const derived = scryptSync(plain, salt, 64);
+        if (expected.length !== derived.length)
+            return false;
+        return timingSafeEqual(expected, derived);
+    }
+    catch {
+        return false;
     }
 }
 export function extractAuthFromHeader(authorizationHeader) {

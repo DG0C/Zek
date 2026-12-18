@@ -27,7 +27,7 @@ export default function PropertiesHeader({
         .map((n) => n[0])
         .join("")
         .slice(0, 2)
-    : "AM"
+    : "ZK"
 
   return (
     <header

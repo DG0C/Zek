@@ -25,13 +25,19 @@ interface VercelRequestLike extends IncomingMessage {
   body?: unknown
 }
 
+const MAX_BODY_BYTES = 2 * 1024 * 1024
+const ALLOWED_ORIGIN = process.env.CORS_ORIGIN || "*"
+
 export function setCorsHeaders(res: ServerResponse): void {
-  res.setHeader("Access-Control-Allow-Origin", "*")
+  res.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGIN)
   res.setHeader(
     "Access-Control-Allow-Methods",
     "GET,POST,PATCH,PUT,DELETE,OPTIONS",
   )
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization")
+  res.setHeader("X-Content-Type-Options", "nosniff")
+  res.setHeader("X-Frame-Options", "DENY")
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin")
 }
 
 export function sendJson(
@@ -70,10 +76,21 @@ async function readRequestJson<T = Record<string, unknown>>(
 
   return new Promise<T>((resolve, reject) => {
     const chunks: Buffer[] = []
+    let totalBytes = 0
+    let aborted = false
     req.on("data", (chunk: Buffer | string) => {
-      chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk)
+      if (aborted) return
+      const buf = typeof chunk === "string" ? Buffer.from(chunk) : chunk
+      totalBytes += buf.length
+      if (totalBytes > MAX_BODY_BYTES) {
+        aborted = true
+        reject(new Error("Payload Too Large"))
+        return
+      }
+      chunks.push(buf)
     })
     req.on("end", () => {
+      if (aborted) return
       const raw = Buffer.concat(chunks).toString("utf-8").trim()
       if (!raw) {
         resolve({} as T)
@@ -167,7 +184,12 @@ export class ApiRouter {
       } catch (err) {
         const message =
           err instanceof Error ? err.message : "Internal server error"
-        const status = message.includes("Invalid JSON") ? 400 : 500
+        const status =
+          message === "Payload Too Large"
+            ? 413
+            : message.includes("Invalid JSON")
+              ? 400
+              : 500
         sendError(res, status, message)
       }
       return

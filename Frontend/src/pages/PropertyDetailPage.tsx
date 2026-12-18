@@ -28,9 +28,42 @@ export default function PropertyDetailPage({
     seq: number
   } | null>(null)
 
-  // Find property by id (default to first if not found)
-  const property: Property =
-    properties.find((p) => p.id === propertyId) || properties[0]
+  // Find property by id
+  const property: Property | undefined = properties.find(
+    (p) => p.id === propertyId,
+  )
+
+  if (!property) {
+    return (
+      <div className="page-shell">
+        <main className="site-card">
+          <PropertiesHeader activePage="properties" />
+          <section
+            style={{
+              padding: "96px 24px",
+              textAlign: "center",
+              maxWidth: "520px",
+              margin: "0 auto",
+            }}
+          >
+            <h1 style={{ margin: "0 0 12px" }}>Property Not Found</h1>
+            <p style={{ margin: "0 0 24px", color: "#6b7067" }}>
+              The property listing you requested could not be found or has been
+              removed.
+            </p>
+            <button
+              type="button"
+              className="btn-hero-primary"
+              onClick={() => navigate("/properties")}
+            >
+              Browse Available Homes
+            </button>
+          </section>
+          <Footer />
+        </main>
+      </div>
+    )
+  }
 
   const saved = isPropertySaved(property.id)
 

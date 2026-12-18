@@ -39,24 +39,18 @@ import {
   registerAgentRequest,
   replyToInquiryRequest,
   resetBackendRequest,
-  setUserToken,
   submitApplicationRequest,
   toggleSavedPropertyRequest,
   updateInquiryStatusRequest,
   updatePreferencesRequest,
   updatePropertyRequest,
-  userLoginRequest,
 } from "../services/backendApi"
 
 interface PropertyContextType {
   isBackendConnected: boolean
   currentUser: UserAccount | null
   isLoggedIn: boolean
-  login: (userData: {
-    name?: string
-    email: string
-    role?: "Buyer" | "Renter" | "Both"
-  }) => void
+  login: (userData: UserAccount) => void
   logout: () => void
   properties: Property[]
   agents: Agent[]
@@ -484,7 +478,6 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
     const newAgent: Agent = {
       id: nextId,
       agentIdNumber: `AKR-${codeNumber}`,
-      pin: agentData.pin.trim() || "1234",
       name: agentData.name.trim(),
       role: agentData.role.trim() || "Verified ZEK Field Agent",
       focus: agentData.focus.trim() || "Residential Sales & Rentals",
@@ -689,30 +682,15 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
       })
   }
 
-  const login = useCallback(
-    (userData: {
-      name?: string
-      email: string
-      role?: "Buyer" | "Renter" | "Both"
-    }) => {
-      const user: UserAccount = {
-        name: userData.name || "Alex Morgan",
-        email: userData.email,
-        role: userData.role || "Both",
-      }
-      setCurrentUser(user)
-      void userLoginRequest(userData)
-        .then(({ token, user: serverUser }) => {
-          setUserToken(token)
-          setCurrentUser(serverUser)
-          setIsBackendConnected(true)
-        })
-        .catch(() => {
-          // Fallback persists in localStorage
-        })
-    },
-    [],
-  )
+  const login = useCallback((userData: UserAccount) => {
+    const user: UserAccount = {
+      name: userData.name || "ZEK Member",
+      email: userData.email,
+      role: userData.role || "Both",
+      avatar: userData.avatar,
+    }
+    setCurrentUser(user)
+  }, [])
 
   const logout = useCallback(() => {
     setCurrentUser((prev) => (prev === null ? null : null))

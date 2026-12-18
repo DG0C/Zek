@@ -2,7 +2,7 @@
   "title": "ZEK",
   "description": "Verified housing and real estate platform in Akure, Ondo State — buy or rent homes directly with zero extra agent commission.",
   "robots": {
-    "index": false
+    "index": true
   },
   "accessibility": {
     "addBypassLinks": false,

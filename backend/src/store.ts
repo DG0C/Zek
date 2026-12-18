@@ -2,6 +2,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import { hashSecret, verifySecret } from "./auth.js"
 import { createInitialDatabase } from "./seed.js"
 import type {
   AdminAccount,
@@ -16,7 +17,9 @@ import type {
   NewAgentPayload,
   OfficeContact,
   Property,
+  PublicAgent,
   RentalApplication,
+  StoredUserAccount,
   TourBooking,
   UserAccount,
 } from "./types.js"
@@ -29,6 +32,32 @@ const TMP_DB_PATH = path.join(os.tmpdir(), "zek-backend-db.json")
 const VALID_ADMIN_IDS = new Set(["ADMIN-001", "OWNER@ZEK.NG", "ADMIN@ZEK.NG"])
 const FALLBACK_AGENT_AVATAR =
   "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=80&w=300"
+
+function toPublicAgent(agent: Agent): PublicAgent {
+  const { pin: _pin, ...publicFields } = agent
+  return publicFields
+}
+
+function toPublicUser(user: StoredUserAccount): UserAccount {
+  const { passwordHash: _pw, createdAt: _createdAt, ...publicFields } = user
+  return publicFields
+}
+
+interface AgentAuthResult {
+  agent?: PublicAgent
+  error?: string
+}
+
+interface AdminAuthResult {
+  admin?: AdminAccount
+  error?: string
+}
+
+interface UserAuthResult {
+  user?: UserAccount
+  error?: string
+  status?: number
+}
 
 interface WritablePathResult {
   filePath: string
@@ -145,7 +174,7 @@ export class BackendStore {
   getBootstrap(): BootstrapPayload {
     return {
       properties: this.db.properties,
-      agents: this.db.agents,
+      agents: this.db.agents.map(toPublicAgent),
       messages: this.db.inquiries,
       tours: this.db.tours,
       applications: this.db.applications,
@@ -291,14 +320,11 @@ export class BackendStore {
     return updatedProperty
   }
 
-  getAgents(): Agent[] {
-    return this.db.agents
+  getAgents(): PublicAgent[] {
+    return this.db.agents.map(toPublicAgent)
   }
 
-  authenticateAgent(agentIdInput: string, pin: string): {
-    agent?: Agent
-    error?: string
-  } {
+  authenticateAgent(agentIdInput: string, pin: string): AgentAuthResult {
     const cleanId = agentIdInput.trim().toUpperCase()
     const cleanPin = pin.trim()
 
@@ -319,24 +345,29 @@ export class BackendStore {
       }
     }
 
-    if (foundAgent.pin !== cleanPin) {
+    const pinMatches = foundAgent.pin.includes(":")
+      ? verifySecret(cleanPin, foundAgent.pin)
+      : foundAgent.pin === cleanPin
+
+    if (!pinMatches) {
       return { error: "Incorrect Security PIN. Please try again." }
     }
 
-    return { agent: foundAgent }
+    return { agent: toPublicAgent(foundAgent) }
   }
 
-  registerAgent(agentData: NewAgentPayload): Agent {
+  registerAgent(agentData: NewAgentPayload): PublicAgent {
     const nextId =
       this.db.agents.length > 0
         ? Math.max(...this.db.agents.map((a) => a.id)) + 1
         : 1
     const codeNumber = nextId * 101
+    const plainPin = agentData.pin.trim() || "1234"
 
     const newAgent: Agent = {
       id: nextId,
       agentIdNumber: `AKR-${codeNumber}`,
-      pin: agentData.pin.trim() || "1234",
+      pin: hashSecret(plainPin),
       name: agentData.name.trim(),
       role: agentData.role.trim() || "Verified ZEK Field Agent",
       focus: agentData.focus.trim() || "Residential Sales & Rentals",
@@ -350,13 +381,13 @@ export class BackendStore {
 
     this.db.agents = [newAgent, ...this.db.agents]
     this.persist()
-    return newAgent
+    return toPublicAgent(newAgent)
   }
 
-  authenticateAdmin(adminIdInput: string, passcodeInput: string): {
-    admin?: AdminAccount
-    error?: string
-  } {
+  authenticateAdmin(
+    adminIdInput: string,
+    passcodeInput: string,
+  ): AdminAuthResult {
     const cleanId = adminIdInput.trim().toUpperCase()
     const cleanPass = passcodeInput.trim()
     const expectedPasscode = process.env.ZEK_ADMIN_PASSCODE || "2026"
@@ -374,27 +405,81 @@ export class BackendStore {
     }
   }
 
-  upsertUser(userData: {
-    name?: string
+  registerUser(userData: {
+    name: string
     email: string
+    password: string
     role?: "Buyer" | "Renter" | "Both"
-  }): UserAccount {
+  }): UserAuthResult {
+    const cleanName = userData.name.trim()
     const normalizedEmail = userData.email.trim().toLowerCase()
-    const user: UserAccount = {
-      name: userData.name?.trim() || "Alex Morgan",
-      email: normalizedEmail,
-      role: userData.role || "Both",
+    const password = userData.password
+
+    if (!cleanName || !normalizedEmail || password.length < 8) {
+      return {
+        status: 400,
+        error:
+          "Full name, valid email, and a password of at least 8 characters are required.",
+      }
     }
-    const existingIndex = this.db.users.findIndex(
+
+    const exists = this.db.users.some(
       (u) => u.email.toLowerCase() === normalizedEmail,
     )
-    if (existingIndex >= 0) {
-      this.db.users[existingIndex] = user
-    } else {
-      this.db.users.push(user)
+    if (exists) {
+      return {
+        status: 409,
+        error:
+          "An account with this email already exists. Please sign in instead.",
+      }
     }
+
+    const storedUser: StoredUserAccount = {
+      name: cleanName,
+      email: normalizedEmail,
+      role: userData.role || "Both",
+      passwordHash: hashSecret(password),
+      createdAt: new Date().toISOString(),
+    }
+
+    this.db.users.push(storedUser)
     this.persist()
-    return user
+    return { user: toPublicUser(storedUser) }
+  }
+
+  authenticateUser(credentials: {
+    email: string
+    password: string
+  }): UserAuthResult {
+    const normalizedEmail = credentials.email.trim().toLowerCase()
+    const password = credentials.password
+
+    if (!normalizedEmail || !password) {
+      return {
+        status: 400,
+        error: "Email address and password are required.",
+      }
+    }
+
+    const existing = this.db.users.find(
+      (u) => u.email.toLowerCase() === normalizedEmail,
+    )
+    if (!existing || !existing.passwordHash) {
+      return {
+        status: 401,
+        error:
+          "Invalid email or password. If you are new to ZEK, please create an account first.",
+      }
+    }
+
+    if (!verifySecret(password, existing.passwordHash)) {
+      return {
+        status: 401,
+        error: "Invalid email or password.",
+      }
+    }
+
+    return { user: toPublicUser(existing) }
   }
 
   getInquiries(): InquiryMessage[] {

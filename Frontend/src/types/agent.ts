@@ -1,7 +1,7 @@
 export interface Agent {
   id: number
   agentIdNumber: string
-  pin: string
+  pin?: string
   name: string
   role: string
   avatar: string

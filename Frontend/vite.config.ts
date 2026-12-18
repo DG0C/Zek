@@ -1,4 +1,9 @@
-import { defineConfig, type HtmlTagDescriptor, type Plugin } from "vite"
+import {
+  defineConfig,
+  loadEnv,
+  type HtmlTagDescriptor,
+  type Plugin,
+} from "vite"
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 import fs from "node:fs"
@@ -33,7 +38,10 @@ export default defineConfig(({ mode }) => {
       figmaErrorOverlayReplay(),
       figmaReactRefreshBoundaryFallback(),
       figmaMakeKitPlugin({ storiesGlob: "/src/**/*.stories.{ts,tsx,js,jsx}" }),
-      zekBackendDevPlugin(path.resolve(frontendDir, "../backend/dist/app.js")),
+      zekBackendDevPlugin(
+        path.resolve(frontendDir, "../backend/dist/app.js"),
+        path.resolve(frontendDir, ".."),
+      ),
     ],
     resolve: {
       alias: {
@@ -495,7 +503,10 @@ function figmaMakeKitPlugin(options: {
   }
 }
 
-function zekBackendDevPlugin(backendDistAppPath: string): Plugin {
+function zekBackendDevPlugin(
+  backendDistAppPath: string,
+  envDir: string,
+): Plugin {
   type ApiModule = {
     handleApiRequest?: (
       req: IncomingMessage,
@@ -508,6 +519,13 @@ function zekBackendDevPlugin(backendDistAppPath: string): Plugin {
     name: "zek-backend-dev-api",
     apply: "serve",
     configureServer(server) {
+      const envVars = loadEnv(server.config.mode || "development", envDir, "")
+      for (const [key, value] of Object.entries(envVars)) {
+        if (process.env[key] === undefined) {
+          process.env[key] = value
+        }
+      }
+
       server.middlewares.use(async (req, res, next) => {
         if (!req.url?.startsWith("/api/")) return next()
         if (!fs.existsSync(backendDistAppPath)) return next()
@@ -517,42 +535,6 @@ function zekBackendDevPlugin(backendDistAppPath: string): Plugin {
             cachedModule = ((await import(
               pathToFileURL(backendDistAppPath).href
             )) as ApiModule)
-          }
-          if (typeof cachedModule.handleApiRequest === "function") {
-            await cachedModule.handleApiRequest(req, res)
-            return
-          }
-          next()
-        } catch (err) {
-          next(err as Error)
-        }
-      })
-    },
-  }
-}
-
-function zekBackendDevPlugin(backendDistAppPath: string): Plugin {
-  type ApiModule = {
-    handleApiRequest?: (
-      req: IncomingMessage,
-      res: ServerResponse,
-    ) => Promise<void>
-  }
-  let cachedModule: ApiModule | null = null
-
-  return {
-    name: "zek-backend-dev-api",
-    apply: "serve",
-    configureServer(server) {
-      server.middlewares.use(async (req, res, next) => {
-        if (!req.url?.startsWith("/api/")) return next()
-        if (!fs.existsSync(backendDistAppPath)) return next()
-
-        try {
-          if (!cachedModule) {
-            cachedModule = (await import(
-              pathToFileURL(backendDistAppPath).href
-            )) as ApiModule
           }
           if (typeof cachedModule.handleApiRequest === "function") {
             await cachedModule.handleApiRequest(req, res)
