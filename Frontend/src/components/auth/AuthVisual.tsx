@@ -1,7 +1,10 @@
 import Logo from "../common/Logo"
-import { propertyPhoto } from "../../data/properties"
+import { useProperties } from "../../context/PropertyContext"
 
 export default function AuthVisual() {
+  const { properties } = useProperties()
+  const featured = properties[0]
+
   return (
     <section className="auth-visual">
       <div className="auth-logo">
@@ -17,14 +20,17 @@ export default function AuthVisual() {
           <br />
           on ZEK.
         </h1>
-        <p>Join thousands of owners accessing real properties.</p>
+        <p>Verified housing access across Akure with zero extra agent fees.</p>
       </div>
       <article className="auth-property-card">
-        <img alt="Contemporary luxury property" src={propertyPhoto} />
+        <img
+          alt={featured ? featured.title : "ZEK Real Estate"}
+          src={featured?.image || "/zek-brand-logo.png"}
+        />
         <div>
-          <span>Featured property</span>
-          <strong>GRA Residence</strong>
-          <p>100% Trusted</p>
+          <span>{featured ? "Featured property" : "ZEK Platform"}</span>
+          <strong>{featured ? featured.title : "Verified Housing"}</strong>
+          <p>{featured ? featured.price : "100% Zero Extra Agent Fee"}</p>
         </div>
       </article>
     </section>

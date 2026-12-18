@@ -33,7 +33,7 @@ export default function SubmitApplicationModal({
   const [appType, setAppType] = useState<ApplicationType>(
     defaultProp?.purpose === "For Rent" ? "Tenancy Lease" : "Purchase Offer",
   )
-  const [monthlyIncome, setMonthlyIncome] = useState("₦850,000")
+  const [monthlyIncome, setMonthlyIncome] = useState("")
   const [moveInDate, setMoveInDate] = useState(() => getLocalDateOffset(14))
   const [proposedOffer, setProposedOffer] = useState("")
   const [notes, setNotes] = useState("")
@@ -118,7 +118,18 @@ export default function SubmitApplicationModal({
           </button>
         </div>
 
-        {isSuccess ? (
+        {properties.length === 0 ? (
+          <div style={{ padding: "24px 4px", textAlign: "center" }}>
+            <p
+              style={{ margin: "0 0 16px", color: "#5f655c", fontSize: "13px" }}
+            >
+              No properties are available for applications yet.
+            </p>
+            <button type="button" className="btn-secondary" onClick={onClose}>
+              Close
+            </button>
+          </div>
+        ) : isSuccess ? (
           <div className="modal-success-state">
             <div className="success-icon-bubble">
               <svg

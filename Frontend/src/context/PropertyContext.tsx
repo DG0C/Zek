@@ -91,14 +91,29 @@ interface PropertyContextType {
   resetToDefaults: () => void
 }
 
-const STORAGE_KEY_PROPERTIES = "zek_properties_v2"
-const STORAGE_KEY_INQUIRIES = "zek_inquiries_v2"
-const STORAGE_KEY_SAVED = "zek_saved_properties_v1"
-const STORAGE_KEY_TOURS = "zek_tours_v2"
-const STORAGE_KEY_APPS = "zek_applications_v2"
-const STORAGE_KEY_PREFS = "zek_preferences_v1"
+const STORAGE_KEY_PROPERTIES = "zek_properties_v3"
+const STORAGE_KEY_INQUIRIES = "zek_inquiries_v3"
+const STORAGE_KEY_SAVED = "zek_saved_properties_v3"
+const STORAGE_KEY_TOURS = "zek_tours_v3"
+const STORAGE_KEY_APPS = "zek_applications_v3"
+const STORAGE_KEY_PREFS = "zek_preferences_v3"
 const STORAGE_KEY_USER = "zek_user_session_v1"
-const STORAGE_KEY_AGENTS = "zek_agents_v1"
+const STORAGE_KEY_AGENTS = "zek_agents_v3"
+
+const LEGACY_DEMO_KEYS = [
+  "zek_properties_v1",
+  "zek_properties_v2",
+  "zek_inquiries_v1",
+  "zek_inquiries_v2",
+  "zek_saved_properties_v1",
+  "zek_tours_v1",
+  "zek_tours_v2",
+  "zek_applications_v1",
+  "zek_applications_v2",
+  "zek_preferences_v1",
+  "zek_agents_v1",
+  "zek_agents_v2",
+]
 
 const PropertyContext = createContext<PropertyContextType | null>(null)
 
@@ -110,7 +125,7 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
       const stored = localStorage.getItem(STORAGE_KEY_PROPERTIES)
       if (stored) {
         const parsed = JSON.parse(stored)
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed
+        if (Array.isArray(parsed)) return parsed
       }
     } catch {
       // ignore
@@ -124,7 +139,7 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
       const stored = localStorage.getItem(STORAGE_KEY_AGENTS)
       if (stored) {
         const parsed = JSON.parse(stored)
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed
+        if (Array.isArray(parsed)) return parsed
       }
     } catch {
       // ignore
@@ -138,7 +153,7 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
       const stored = localStorage.getItem(STORAGE_KEY_INQUIRIES)
       if (stored) {
         const parsed = JSON.parse(stored)
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed
+        if (Array.isArray(parsed)) return parsed
       }
     } catch {
       // ignore
@@ -166,7 +181,7 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
       const stored = localStorage.getItem(STORAGE_KEY_TOURS)
       if (stored) {
         const parsed = JSON.parse(stored)
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed
+        if (Array.isArray(parsed)) return parsed
       }
     } catch {
       // ignore
@@ -180,7 +195,7 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
       const stored = localStorage.getItem(STORAGE_KEY_APPS)
       if (stored) {
         const parsed = JSON.parse(stored)
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed
+        if (Array.isArray(parsed)) return parsed
       }
     } catch {
       // ignore
@@ -202,7 +217,17 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
     return initialPreferences
   })
 
-  // Sync to localStorage
+  // Sync to localStorage (and clear legacy demo keys once on mount)
+  useEffect(() => {
+    try {
+      for (const key of LEGACY_DEMO_KEYS) {
+        localStorage.removeItem(key)
+      }
+    } catch {
+      // ignore
+    }
+  }, [])
+
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY_PROPERTIES, JSON.stringify(properties))

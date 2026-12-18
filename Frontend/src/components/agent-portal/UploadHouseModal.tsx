@@ -13,25 +13,6 @@ interface UploadHouseModalProps {
   onSuccess?: (newProp: Property) => void
 }
 
-const PRESET_PHOTOS = [
-  {
-    title: "Modern White Villa",
-    url: "https://images.unsplash.com/photo-1613490493576-7fde63acd811?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1200",
-  },
-  {
-    title: "Contemporary Geometric Court",
-    url: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1200",
-  },
-  {
-    title: "Luxury Duplex with Balcony",
-    url: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1200",
-  },
-  {
-    title: "Architectural Haven with Pool",
-    url: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1200",
-  },
-]
-
 const DEFAULT_AMENITIES_LIST = [
   "24/7 Solar & Inverter Power",
   "Estate Gated Security & CCTV",
@@ -69,29 +50,22 @@ export default function UploadHouseModal({
   const [purpose, setPurpose] = useState<"For Sale" | "For Rent">("For Sale")
   const [propertyType, setPropertyType] = useState("Villa")
   const [price, setPrice] = useState("")
-  const [yieldRate, setYieldRate] = useState("13.5%")
+  const [yieldRate, setYieldRate] = useState("")
   const [location, setLocation] = useState("")
-  const [beds, setBeds] = useState(4)
-  const [baths, setBaths] = useState(4)
-  const [area, setArea] = useState("2,850 sq ft")
-  const [parking, setParking] = useState(3)
-  const [landmark, setLandmark] = useState(
-    "Near State Secretariat & High Court",
-  )
-  const [titleDoc, setTitleDoc] = useState("Governor's Consent & C of O")
-  const [photos, setPhotos] = useState<string[]>([PRESET_PHOTOS[0].url])
+  const [beds, setBeds] = useState(3)
+  const [baths, setBaths] = useState(3)
+  const [area, setArea] = useState("")
+  const [parking, setParking] = useState(2)
+  const [landmark, setLandmark] = useState("")
+  const [titleDoc, setTitleDoc] = useState("")
+  const [photos, setPhotos] = useState<string[]>([])
   const [coverIndex, setCoverIndex] = useState(0)
   const [urlInput, setUrlInput] = useState("")
   const [isDragging, setIsDragging] = useState(false)
   const [isProcessingImages, setIsProcessingImages] = useState(false)
   const [description, setDescription] = useState("")
   const fileInputRef = useRef<HTMLInputElement | null>(null)
-  const [selectedAmenities, setSelectedAmenities] = useState<string[]>([
-    "24/7 Solar & Inverter Power",
-    "Estate Gated Security & CCTV",
-    "Treated Borehole Water",
-    "All Bedrooms En-suite",
-  ])
+  const [selectedAmenities, setSelectedAmenities] = useState<string[]>([])
 
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState("")
@@ -109,11 +83,7 @@ export default function UploadHouseModal({
     setError("")
 
     const files = Array.from(fileList)
-    const hasOnlyDefaultPreset =
-      photos.length === 1 && photos[0] === PRESET_PHOTOS[0].url
-    const availableSlots = hasOnlyDefaultPreset
-      ? MAX_PROPERTY_IMAGES
-      : MAX_PROPERTY_IMAGES - photos.length
+    const availableSlots = MAX_PROPERTY_IMAGES - photos.length
 
     if (availableSlots <= 0) {
       setError(
@@ -143,15 +113,9 @@ export default function UploadHouseModal({
       }
 
       if (processedUrls.length > 0) {
-        setPhotos((prev) => {
-          const shouldReplaceDefault =
-            prev.length === 1 && prev[0] === PRESET_PHOTOS[0].url
-          const base = shouldReplaceDefault ? [] : prev
-          return [...base, ...processedUrls].slice(0, MAX_PROPERTY_IMAGES)
-        })
-        if (hasOnlyDefaultPreset) {
-          setCoverIndex(0)
-        }
+        setPhotos((prev) =>
+          [...prev, ...processedUrls].slice(0, MAX_PROPERTY_IMAGES),
+        )
       }
 
       if (files.length > availableSlots) {
@@ -183,43 +147,16 @@ export default function UploadHouseModal({
       return
     }
 
-    const hasOnlyDefaultPreset =
-      photos.length === 1 && photos[0] === PRESET_PHOTOS[0].url
-
-    if (!hasOnlyDefaultPreset && photos.length >= MAX_PROPERTY_IMAGES) {
+    if (photos.length >= MAX_PROPERTY_IMAGES) {
       setError(`Maximum ${MAX_PROPERTY_IMAGES} photos allowed per property.`)
       return
     }
 
     setPhotos((prev) => {
-      const base =
-        prev.length === 1 && prev[0] === PRESET_PHOTOS[0].url ? [] : prev
-      if (base.includes(trimmed)) return base
-      return [...base, trimmed].slice(0, MAX_PROPERTY_IMAGES)
+      if (prev.includes(trimmed)) return prev
+      return [...prev, trimmed].slice(0, MAX_PROPERTY_IMAGES)
     })
-    if (hasOnlyDefaultPreset) setCoverIndex(0)
     setUrlInput("")
-  }
-
-  const handleTogglePreset = (presetUrl: string) => {
-    setError("")
-    setPhotos((prev) => {
-      const existingIdx = prev.indexOf(presetUrl)
-      if (existingIdx !== -1) {
-        if (prev.length === 1) return prev
-        const next = prev.filter((url) => url !== presetUrl)
-        setCoverIndex((curr) =>
-          curr === existingIdx ? 0 : curr > existingIdx ? curr - 1 : curr,
-        )
-        return next
-      }
-
-      if (prev.length >= MAX_PROPERTY_IMAGES) {
-        setError(`Maximum ${MAX_PROPERTY_IMAGES} photos allowed per property.`)
-        return prev
-      }
-      return [...prev, presetUrl]
-    })
   }
 
   const handleRemovePhoto = (indexToRemove: number) => {
@@ -233,6 +170,22 @@ export default function UploadHouseModal({
       })
       return next
     })
+  }
+
+  const resetForm = () => {
+    setTitle("")
+    setPrice("")
+    setYieldRate("")
+    setLocation("")
+    setArea("")
+    setLandmark("")
+    setTitleDoc("")
+    setDescription("")
+    setSelectedAgentId("")
+    setSelectedAmenities([])
+    setPhotos([])
+    setCoverIndex(0)
+    setUrlInput("")
   }
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -261,16 +214,23 @@ export default function UploadHouseModal({
       return
     }
 
-    const coverPhoto = photos[coverIndex] || photos[0] || PRESET_PHOTOS[0].url
+    if (photos.length === 0) {
+      setError(
+        "Please upload at least one property photo from your device or add an image URL.",
+      )
+      return
+    }
+
+    const coverPhoto = photos[coverIndex] || photos[0]
     const gallery = [
       coverPhoto,
       ...photos.filter((url, idx) => idx !== coverIndex && url !== coverPhoto),
     ]
     const cleanLocation = location.trim()
+    const cleanYield = yieldRate.trim()
 
     setIsSubmitting(true)
 
-    // Format price if user just entered numbers
     let formattedPrice = price.trim()
     if (!formattedPrice.startsWith("₦")) {
       formattedPrice = `₦${formattedPrice}`
@@ -299,21 +259,25 @@ export default function UploadHouseModal({
       purpose,
       type: propertyType,
       price: formattedPrice,
-      yield: yieldRate.includes("%") ? yieldRate : `${yieldRate}%`,
+      yield: cleanYield
+        ? cleanYield.includes("%")
+          ? cleanYield
+          : `${cleanYield}%`
+        : "—",
       location: cleanLocation,
-      beds: Number(beds) || 3,
-      baths: Number(baths) || 3,
-      area: area.trim() || "2,500 sq ft",
-      parking: Number(parking) || 2,
-      landmark: landmark.trim(),
-      titleDocument: titleDoc.trim(),
+      beds: Number(beds) || 1,
+      baths: Number(baths) || 1,
+      area: area.trim() || "—",
+      parking: Number(parking) || 0,
+      landmark: landmark.trim() || undefined,
+      titleDocument: titleDoc.trim() || undefined,
       image: coverPhoto,
-      tag: purpose === "For Rent" ? "For Rent" : "Featured",
+      tag: purpose === "For Rent" ? "For Rent" : "Available",
       status: "Available",
       amenities: selectedAmenities,
       description:
         description.trim() ||
-        `Exquisite luxury ${propertyType.toLowerCase()} situated in ${cleanLocation}. Features high-end interior finishes, steady utilities, modern architecture, and tranquil surroundings. Verified and represented by ZEK Real Estate Agents.`,
+        `${propertyType} located in ${cleanLocation}. Verified and managed through ZEK Real Estate.`,
       gallery,
       agent: assignedAgent,
     }
@@ -321,14 +285,7 @@ export default function UploadHouseModal({
     try {
       const created = addProperty(newHouse)
       setIsSubmitting(false)
-      setTitle("")
-      setPrice("")
-      setLocation("")
-      setDescription("")
-      setSelectedAgentId("")
-      setPhotos([PRESET_PHOTOS[0].url])
-      setCoverIndex(0)
-      setUrlInput("")
+      resetForm()
       onSuccess?.(created)
       onClose()
     } catch {
@@ -355,8 +312,8 @@ export default function UploadHouseModal({
             </span>
             <h2 id="upload-modal-title">Upload Available House</h2>
             <p>
-              Add a new property to the ZEK catalog. It will immediately be
-              searchable and visible across Akure map and catalog.
+              Add a new property to the ZEK catalog. It will immediately appear
+              across the Akure map and catalog.
             </p>
           </div>
           <button
@@ -408,7 +365,7 @@ export default function UploadHouseModal({
                 <input
                   id="house-title"
                   type="text"
-                  placeholder="e.g. Modern 4-Bedroom Duplex with Pool"
+                  placeholder="Enter property title"
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
@@ -442,8 +399,8 @@ export default function UploadHouseModal({
                   type="text"
                   placeholder={
                     purpose === "For Sale"
-                      ? "e.g. ₦75,000,000"
-                      : "e.g. ₦4,500,000 / year"
+                      ? "Enter sale price"
+                      : "Enter annual rent"
                   }
                   required
                   value={price}
@@ -454,13 +411,13 @@ export default function UploadHouseModal({
               <div className="form-field">
                 <label htmlFor="yield-rate">
                   {purpose === "For Sale"
-                    ? "Estimated ROI / Yield"
-                    : "Expected Yield"}
+                    ? "Estimated ROI / Yield (Optional)"
+                    : "Expected Yield (Optional)"}
                 </label>
                 <input
                   id="yield-rate"
                   type="text"
-                  placeholder="e.g. 13.8%"
+                  placeholder="e.g. 12%"
                   value={yieldRate}
                   onChange={(e) => setYieldRate(e.target.value)}
                 />
@@ -472,7 +429,7 @@ export default function UploadHouseModal({
                   id="house-location"
                   type="text"
                   list="akure-location-suggestions"
-                  placeholder="e.g. Alagbaka GRA, Akure or type any street / area"
+                  placeholder="Type any street, estate, or area"
                   required
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
@@ -557,7 +514,7 @@ export default function UploadHouseModal({
                 <input
                   id="parking-count"
                   type="number"
-                  min="1"
+                  min="0"
                   max="10"
                   value={parking}
                   onChange={(e) => setParking(Number(e.target.value))}
@@ -569,7 +526,7 @@ export default function UploadHouseModal({
                 <input
                   id="area-size"
                   type="text"
-                  placeholder="e.g. 3,200 sq ft"
+                  placeholder="Optional"
                   value={area}
                   onChange={(e) => setArea(e.target.value)}
                 />
@@ -580,7 +537,7 @@ export default function UploadHouseModal({
                 <input
                   id="landmark-info"
                   type="text"
-                  placeholder="e.g. 3 mins from Government House &amp; High Court"
+                  placeholder="Optional nearby landmark"
                   value={landmark}
                   onChange={(e) => setLandmark(e.target.value)}
                 />
@@ -591,7 +548,7 @@ export default function UploadHouseModal({
                 <input
                   id="title-doc"
                   type="text"
-                  placeholder="e.g. Governor's Consent, Registered Survey &amp; C of O"
+                  placeholder="Optional (e.g. C of O, Deed of Assignment)"
                   value={titleDoc}
                   onChange={(e) => setTitleDoc(e.target.value)}
                 />
@@ -602,7 +559,7 @@ export default function UploadHouseModal({
           {/* Photos */}
           <div className="form-section">
             <h3 className="section-title">
-              Property Photos ({photos.length}/{MAX_PROPERTY_IMAGES})
+              Property Photos ({photos.length}/{MAX_PROPERTY_IMAGES}) *
             </h3>
 
             <div
@@ -700,7 +657,7 @@ export default function UploadHouseModal({
                 <input
                   id="photo-url"
                   type="url"
-                  placeholder="https://example.com/house-photo.jpg"
+                  placeholder="https://..."
                   value={urlInput}
                   onChange={(e) => setUrlInput(e.target.value)}
                 />
@@ -712,25 +669,6 @@ export default function UploadHouseModal({
                   + Add URL
                 </button>
               </div>
-            </div>
-
-            <p className="sub-helper">
-              Or pick / toggle from verified architectural photos:
-            </p>
-            <div className="preset-photos-grid">
-              {PRESET_PHOTOS.map((preset, index) => (
-                <button
-                  key={index}
-                  type="button"
-                  className={`preset-photo-card ${
-                    photos.includes(preset.url) ? "selected" : ""
-                  }`}
-                  onClick={() => handleTogglePreset(preset.url)}
-                >
-                  <img src={preset.url} alt={preset.title} />
-                  <span>{preset.title}</span>
-                </button>
-              ))}
             </div>
           </div>
 
@@ -762,7 +700,7 @@ export default function UploadHouseModal({
               <textarea
                 id="house-desc"
                 rows={3}
-                placeholder="Describe key selling points, neighborhood security, finishings, and payment guidelines..."
+                placeholder="Describe key selling points, neighborhood security, finishings, and payment terms..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />

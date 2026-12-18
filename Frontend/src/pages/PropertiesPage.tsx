@@ -81,6 +81,7 @@ export default function PropertiesPage() {
             </div>
           ) : (
             <CatalogEmpty
+              isCatalogEmpty={properties.length === 0}
               onClearFilters={() => {
                 setQuery("")
                 setActiveType("All")

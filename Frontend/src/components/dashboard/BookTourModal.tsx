@@ -107,7 +107,18 @@ export default function BookTourModal({
           </button>
         </div>
 
-        {isSuccess ? (
+        {properties.length === 0 ? (
+          <div style={{ padding: "24px 4px", textAlign: "center" }}>
+            <p
+              style={{ margin: "0 0 16px", color: "#5f655c", fontSize: "13px" }}
+            >
+              No properties are available to schedule an inspection yet.
+            </p>
+            <button type="button" className="btn-secondary" onClick={onClose}>
+              Close
+            </button>
+          </div>
+        ) : isSuccess ? (
           <div className="modal-success-state">
             <div className="success-icon-bubble">
               <svg

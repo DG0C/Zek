@@ -27,6 +27,17 @@ export default function AgentOverview({
 
   const recentMessages = messages.slice(0, 3)
   const recentHouses = properties.slice(0, 3)
+  const totalPortfolioNaira = properties.reduce((sum, p) => {
+    const raw = p.price.replace(/[^\d.]/g, "")
+    const parsed = parseFloat(raw)
+    return Number.isFinite(parsed) ? sum + parsed : sum
+  }, 0)
+  const formattedVolume =
+    totalPortfolioNaira >= 1_000_000_000
+      ? `₦${(totalPortfolioNaira / 1_000_000_000).toFixed(1)}B`
+      : totalPortfolioNaira >= 1_000_000
+        ? `₦${(totalPortfolioNaira / 1_000_000).toFixed(1)}M`
+        : `₦${totalPortfolioNaira.toLocaleString("en-NG")}`
 
   return (
     <div className="agent-overview-content">
@@ -189,7 +200,7 @@ export default function AgentOverview({
           </div>
           <div>
             <span className="kpi-label">Portfolio Volume</span>
-            <strong className="kpi-value">₦310M+</strong>
+            <strong className="kpi-value">{formattedVolume}</strong>
             <small className="kpi-meta">Active Akure listings</small>
           </div>
         </div>
@@ -214,51 +225,63 @@ export default function AgentOverview({
           </div>
 
           <div className="overview-messages-list">
-            {recentMessages.map((msg: InquiryMessage) => {
-              const isUnread = msg.status === "new"
+            {recentMessages.length === 0 ? (
+              <p
+                style={{
+                  color: "#767d72",
+                  fontSize: "12px",
+                  padding: "12px 0",
+                }}
+              >
+                No client inquiries yet.
+              </p>
+            ) : (
+              recentMessages.map((msg: InquiryMessage) => {
+                const isUnread = msg.status === "new"
 
-              return (
-                <article
-                  key={msg.id}
-                  className={`overview-inquiry-item ${
-                    isUnread ? "unread" : ""
-                  }`}
-                >
-                  <div className="item-top">
-                    <div>
-                      <strong>{msg.clientName}</strong>
-                      <span className={`pill-type type-${msg.type}`}>
-                        {msg.type === "buy"
-                          ? "Buyer"
-                          : msg.type === "rent"
-                            ? "Rental"
-                            : "Inspection"}
-                      </span>
-                      {isUnread && <span className="pill-new">NEW</span>}
+                return (
+                  <article
+                    key={msg.id}
+                    className={`overview-inquiry-item ${
+                      isUnread ? "unread" : ""
+                    }`}
+                  >
+                    <div className="item-top">
+                      <div>
+                        <strong>{msg.clientName}</strong>
+                        <span className={`pill-type type-${msg.type}`}>
+                          {msg.type === "buy"
+                            ? "Buyer"
+                            : msg.type === "rent"
+                              ? "Rental"
+                              : "Inspection"}
+                        </span>
+                        {isUnread && <span className="pill-new">NEW</span>}
+                      </div>
+                      <small>In-App Lead</small>
                     </div>
-                    <small>In-App Lead</small>
-                  </div>
 
-                  {msg.propertyTitle && (
-                    <div className="item-property">
-                      <span>House:</span> <strong>{msg.propertyTitle}</strong>
+                    {msg.propertyTitle && (
+                      <div className="item-property">
+                        <span>House:</span> <strong>{msg.propertyTitle}</strong>
+                      </div>
+                    )}
+
+                    <p className="item-snippet">{msg.message}</p>
+
+                    <div className="item-footer">
+                      <button
+                        type="button"
+                        className="btn-mini-view"
+                        onClick={() => onSelectTab("Messages")}
+                      >
+                        Reply in Web App &rarr;
+                      </button>
                     </div>
-                  )}
-
-                  <p className="item-snippet">{msg.message}</p>
-
-                  <div className="item-footer">
-                    <button
-                      type="button"
-                      className="btn-mini-view"
-                      onClick={() => onSelectTab("Messages")}
-                    >
-                      Reply in Web App &rarr;
-                    </button>
-                  </div>
-                </article>
-              )
-            })}
+                  </article>
+                )
+              })
+            )}
           </div>
         </section>
 
@@ -279,38 +302,50 @@ export default function AgentOverview({
           </div>
 
           <div className="overview-houses-list">
-            {recentHouses.map((house: Property) => (
-              <article key={house.id} className="overview-house-item">
-                <img src={house.image} alt={house.title} />
-                <div className="house-meta">
-                  <div className="house-headline">
-                    <strong>{house.title}</strong>
-                    <span className="price-tag">{house.price}</span>
+            {recentHouses.length === 0 ? (
+              <p
+                style={{
+                  color: "#767d72",
+                  fontSize: "12px",
+                  padding: "12px 0",
+                }}
+              >
+                No properties uploaded yet.
+              </p>
+            ) : (
+              recentHouses.map((house: Property) => (
+                <article key={house.id} className="overview-house-item">
+                  <img src={house.image} alt={house.title} />
+                  <div className="house-meta">
+                    <div className="house-headline">
+                      <strong>{house.title}</strong>
+                      <span className="price-tag">{house.price}</span>
+                    </div>
+                    <div className="loc-text">
+                      <PinIcon />
+                      <span>{house.location}</span>
+                    </div>
+                    <div className="house-specs-mini">
+                      <span>{house.beds} Beds</span>
+                      <span>&bull;</span>
+                      <span>{house.type}</span>
+                      <span>&bull;</span>
+                      <span className="status-live">
+                        {house.status || "Available"}
+                      </span>
+                    </div>
                   </div>
-                  <div className="loc-text">
-                    <PinIcon />
-                    <span>{house.location}</span>
-                  </div>
-                  <div className="house-specs-mini">
-                    <span>{house.beds} Beds</span>
-                    <span>&bull;</span>
-                    <span>{house.type}</span>
-                    <span>&bull;</span>
-                    <span className="status-live">
-                      {house.status || "Available"}
-                    </span>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className="btn-view-house-detail"
-                  onClick={() => navigate(`/property/${house.id}`)}
-                  title="View house page"
-                >
-                  &rarr;
-                </button>
-              </article>
-            ))}
+                  <button
+                    type="button"
+                    className="btn-view-house-detail"
+                    onClick={() => navigate(`/property/${house.id}`)}
+                    title="View house page"
+                  >
+                    &rarr;
+                  </button>
+                </article>
+              ))
+            )}
           </div>
 
           <div className="panel-footer-action">

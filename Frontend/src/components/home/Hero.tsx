@@ -2,13 +2,13 @@ import { useState } from "react"
 import SearchBar from "./SearchBar"
 import MapMarker from "./MapMarker"
 import PropertyCard from "./PropertyCard"
-import { mapProperties } from "../../data/properties"
 import type { Property } from "../../types"
 import { useRouter } from "../../context/RouterContext"
 import { useProperties } from "../../context/PropertyContext"
 
 export default function Hero() {
   const { properties } = useProperties()
+  const liveMapProperties = properties.slice(0, 5)
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(
     null,
   )
@@ -19,11 +19,11 @@ export default function Hero() {
       locationName === "All Locations" ||
       locationName === "Akure (All Areas)"
     ) {
-      setSelectedProperty(mapProperties[1]) // Highlight featured Alagbaka Villa
+      setSelectedProperty(liveMapProperties[0] ?? null)
       return
     }
 
-    const matched = mapProperties.find(
+    const matched = liveMapProperties.find(
       (p) =>
         p.location.toLowerCase().includes(locationName.toLowerCase()) ||
         locationName.toLowerCase().includes(p.location.toLowerCase()),
@@ -55,7 +55,7 @@ export default function Hero() {
       type === "All Types" ||
       type.toLowerCase().includes(propType.toLowerCase())
 
-    const exactMatch = mapProperties.find(
+    const exactMatch = liveMapProperties.find(
       (p) =>
         matchesLocation(p.location) &&
         matchesType(p.type) &&
@@ -111,7 +111,7 @@ export default function Hero() {
           <div className="map-media-overlay" />
         </div>
 
-        {mapProperties.map((prop, index) => (
+        {liveMapProperties.map((prop, index) => (
           <MapMarker
             index={index}
             key={prop.id}

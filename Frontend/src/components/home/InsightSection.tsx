@@ -1,11 +1,13 @@
 import Button from "../common/Button"
 import Arrow from "../common/Arrow"
 import { ShieldIcon } from "../common/Icons"
-import { secondaryPhoto } from "../../data/properties"
 import { useRouter } from "../../context/RouterContext"
+import { useProperties } from "../../context/PropertyContext"
 
 export default function InsightSection() {
   const { navigate } = useRouter()
+  const { properties } = useProperties()
+  const spotlight = properties[0]
 
   return (
     <section className="insights" id="about">
@@ -83,10 +85,15 @@ export default function InsightSection() {
             </p>
           </div>
           <article className="mini-property">
-            <img alt="2 bedroom Ijapo estate" src={secondaryPhoto} />
+            <img
+              alt={spotlight ? spotlight.title : "ZEK Verified Housing"}
+              src={spotlight?.image || "/zek-brand-logo.png"}
+            />
             <div>
-              <strong>2 bedroom Ijapo estate</strong>
-              <span>₦1.5m</span>
+              <strong>
+                {spotlight ? spotlight.title : "Verified Akure Listings"}
+              </strong>
+              <span>{spotlight ? spotlight.price : "Zero Agent Fee"}</span>
             </div>
           </article>
         </div>

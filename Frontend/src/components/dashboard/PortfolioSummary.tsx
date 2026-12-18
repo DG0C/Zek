@@ -14,14 +14,14 @@ interface PortfolioSummaryProps {
 }
 
 export default function PortfolioSummary({
-  totalValue = "$284,650.00",
-  changeRate = "+12.4%",
-  annualReturns = "$24,860",
-  averageYield = "8.73% average yield",
-  activeProperties = "04",
-  marketsCount = 3,
-  nextDistribution = "$1,840",
-  distributionDate = "Expected Apr 01",
+  totalValue = "₦0",
+  changeRate = "0%",
+  annualReturns = "₦0",
+  averageYield = "0% average yield",
+  activeProperties = "00",
+  marketsCount = 0,
+  nextDistribution = "₦0",
+  distributionDate = "No scheduled payouts",
 }: PortfolioSummaryProps) {
   const { navigate } = useRouter()
 
