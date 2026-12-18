@@ -25,7 +25,7 @@ interface VercelRequestLike extends IncomingMessage {
   body?: unknown
 }
 
-const MAX_BODY_BYTES = 2 * 1024 * 1024
+const MAX_BODY_BYTES = 4 * 1024 * 1024
 const ALLOWED_ORIGIN = process.env.CORS_ORIGIN || "*"
 
 export function setCorsHeaders(res: ServerResponse): void {

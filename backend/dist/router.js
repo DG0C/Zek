@@ -1,5 +1,5 @@
 import { extractAuthFromHeader } from "./auth.js";
-const MAX_BODY_BYTES = 2 * 1024 * 1024;
+const MAX_BODY_BYTES = 4 * 1024 * 1024;
 const ALLOWED_ORIGIN = process.env.CORS_ORIGIN || "*";
 export function setCorsHeaders(res) {
     res.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
